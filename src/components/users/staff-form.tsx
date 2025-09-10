@@ -44,7 +44,7 @@ export function StaffForm({ staff, readOnly = false }: StaffFormProps) {
     const isEditing = !!staff;
     const { toast } = useToast();
     const router = useRouter();
-    const { register } = useAuth();
+    const { register, logout } = useAuth();
     
     const form = useForm<StaffFormData>({
         resolver: zodResolver(staffFormSchema),
@@ -136,7 +136,8 @@ export function StaffForm({ staff, readOnly = false }: StaffFormProps) {
                     title: "Staff Created",
                     description: `${name} has been added to the system. The admin will be logged out.`,
                 });
-                // The register function in AuthProvider will handle navigation
+                // The register function in AuthProvider will handle navigation, but we also explicitly log out.
+                await logout();
             }
         } catch (error: any) {
              let errorMessage = "Could not save the staff member. Please try again.";
