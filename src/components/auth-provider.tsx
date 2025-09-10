@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 import React, { createContext, useState, useEffect, useCallback } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import type { User, Role } from "@/types";
-import { updateUser as updateUserInDb, getUsers } from "@/lib/users";
+import { updateUser as updateUserInDb } from "@/lib/users";
 import { auth, db } from "@/lib/firebase";
 import { signInWithEmailAndPassword, onAuthStateChanged, signOut, createUserWithEmailAndPassword } from "firebase/auth";
 import { doc, getDoc, updateDoc, setDoc } from "firebase/firestore";
@@ -51,11 +51,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           }
 
         } else {
-          // Profile doesn't exist, sign out user
-          console.error("User profile not found in database for UID:", firebaseUser.uid);
-          await signOut(auth);
-          setUser(null);
-          localStorage.removeItem("user");
+          // This is a fallback/recovery mechanism. If a user exists in Auth but not Firestore,
+          // create a basic profile for them. This might happen if the initial DB write fails.
+          console.warn("User profile not found in database for UID:", firebaseUser.uid, "Creating a fallback profile.");
+          const fallbackUser: User = {
+            id: firebaseUser.uid,
+            email: firebaseUser.email || 'unknown@alphabet.school',
+            name: firebaseUser.displayName || 'Unnamed User',
+            role: 'student', // Default role
+            isDeleted: false,
+            lastSeen: new Date(),
+          };
+          await setDoc(userDocRef, fallbackUser);
+          setUser(fallbackUser);
+          localStorage.setItem("user", JSON.stringify(fallbackUser));
         }
       } else {
         // User is signed out
