@@ -18,14 +18,15 @@ export const getCurrentUser = async (): Promise<User | null> => {
       return null;
     }
     
-    const parsedUser: User = JSON.parse(userCookie.value);
+    // The cookie value is a JSON string, so we need to parse it.
+    const parsedUserCookie: User = JSON.parse(userCookie.value);
 
     // Re-fetch from Firestore to ensure the user data is fresh and valid
-    const userRef = doc(db, 'users', parsedUser.id);
+    const userRef = doc(db, 'users', parsedUserCookie.id);
     const userDoc = await getDoc(userRef);
 
     if (!userDoc.exists()) {
-        console.error(`User with ID ${parsedUser.id} from cookie not found in Firestore.`);
+        console.error(`User with ID ${parsedUserCookie.id} from cookie not found in Firestore.`);
         return null;
     }
 
