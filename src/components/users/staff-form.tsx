@@ -9,11 +9,11 @@ import { Input } from "@/components/ui/input";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Loader2 } from "lucide-react";
-import type { User } from "@/types";
+import type { User, Role } from "@/types";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
 import { Checkbox } from "../ui/checkbox";
 import { useEffect } from "react";
-import { updateUser, addUser } from "@/lib/users";
+import { updateUser } from "@/lib/users";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/use-auth";
@@ -41,7 +41,7 @@ interface StaffFormProps {
 const staffGroupOptions = ["Teacher", "Admin Staff", "Indent Admin"];
 
 export function StaffForm({ staff, readOnly = false }: StaffFormProps) {
-    const { updateUser: updateAuthUser } = useAuth();
+    const { updateUser: updateAuthUser, register } = useAuth();
     const isEditing = !!staff;
     const { toast } = useToast();
     const router = useRouter();
@@ -129,20 +129,12 @@ export function StaffForm({ staff, readOnly = false }: StaffFormProps) {
                     throw new Error("A password must be provided to create a new user.");
                 }
 
-                const newUser: Omit<User, 'id'> = {
-                    name: `${data.staffDetails.firstName} ${data.staffDetails.lastName}`,
-                    email: data.staffDetails.emailID,
-                    role: userRole,
-                    canPostAnnouncements: data.staffDetails.canPostAnnouncements,
-                    details: { staffDetails: data.staffDetails },
-                    avatarUrl: '',
-                    password: data.password,
-                };
-                await addUser(newUser);
+                 const name = `${data.staffDetails.firstName} ${data.staffDetails.lastName}`;
+                 await register(name, data.staffDetails.emailID, data.password, userRole);
 
                 toast({
                     title: "Staff Created",
-                    description: `${newUser.name} has been added to the system.`,
+                    description: `${name} has been added to the system.`,
                 });
                 router.push('/users');
                 router.refresh();

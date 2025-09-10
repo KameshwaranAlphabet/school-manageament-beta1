@@ -50,11 +50,9 @@ export const getUserById = async (id: string): Promise<User | null> => {
 }
 
 export const addUser = async (user: Omit<User, 'id'>): Promise<User> => {
-    if (!user.password) {
-        throw new Error("A password must be provided to create a new user.");
-    }
-    
-    throw new Error("addUser function is deprecated. User creation is handled in the component forms.");
+    // This function is deprecated. User creation should be handled by the register function in AuthProvider.
+    // This is to avoid creating a user in Firestore without a corresponding Auth user.
+    throw new Error("addUser function is deprecated. Please use the register function from useAuth.");
 };
 
 
@@ -70,4 +68,5 @@ export const deleteUser = async (userId: string): Promise<{ success: boolean }> 
     await updateDoc(userRef, { isDeleted: true });
     return { success: true };
 };
+
 
