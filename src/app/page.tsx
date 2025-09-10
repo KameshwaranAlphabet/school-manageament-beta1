@@ -60,7 +60,7 @@ export default function LoginPage() {
 
   return (
     <main className="relative flex min-h-screen flex-col items-center justify-center bg-background p-4 overflow-hidden">
-      <div className="absolute inset-0 -z-10 h-full w-full bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] [background-size:16px_16px] dark:bg-[radial-gradient(#ffffff20_1px,transparent_1px)]"></div>
+      <div className="absolute inset-0 -z-10 h-full w-full bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] [background-size:16px_16px]"></div>
         
       <div 
         className="group relative w-full max-w-lg rounded-xl border border-border bg-card shadow-2xl shadow-black/20 transition-transform duration-300 ease-out hover:scale-[1.02]"
@@ -74,15 +74,7 @@ export default function LoginPage() {
                     alt="aLphabet School Logo"
                     width={220}
                     height={55}
-                    className="object-contain dark:hidden"
-                    priority
-                  />
-                  <Image 
-                    src="https://firebasestorage.googleapis.com/v0/b/myalphabet-beta1.firebasestorage.app/o/aLphabet%20logo%20white.png?alt=media&token=cb819c60-dfd7-4e47-a393-05ee062bb21b" 
-                    alt="aLphabet School Logo"
-                    width={220}
-                    height={55}
-                    className="object-contain hidden dark:block"
+                    className="object-contain"
                     priority
                   />
               </Link>
