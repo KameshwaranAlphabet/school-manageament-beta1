@@ -1,4 +1,3 @@
-
 export type Role = "admin" | "staff" | "student" | "indent-admin" | "parent";
 
 export interface StaffDetails {

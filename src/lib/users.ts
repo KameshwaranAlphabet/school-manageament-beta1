@@ -1,4 +1,3 @@
-
 import { faker } from '@faker-js/faker';
 import type { User, Role } from '@/types';
 import { db, auth } from './firebase';
