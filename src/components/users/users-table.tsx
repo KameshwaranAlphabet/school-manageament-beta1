@@ -23,7 +23,6 @@ import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
 import { deleteUser } from "@/lib/users";
 import { useAuth } from "@/hooks/use-auth";
-import { deleteUserCompletely } from "@/lib/users-server-actions";
 
 interface UsersTableProps {
   users: User[];
@@ -47,18 +46,18 @@ function UsersTableComponent({ users, onEditUser }: UsersTableProps) {
   const handleDelete = (userIdToDelete: string) => {
     startTransition(async () => {
       try {
-        await deleteUserCompletely(userIdToDelete);
+        await deleteUser(userIdToDelete);
         toast({
-          title: "User Deleted",
-          description: "The user has been permanently deleted from the system.",
+          title: "User Deactivated",
+          description: "The user has been marked as deleted and will be hidden.",
         });
         router.refresh(); 
       } catch (error: any) {
         console.error(error);
         toast({
           variant: "destructive",
-          title: "Deletion Failed",
-          description: error.message || "Could not delete the user. Please try again.",
+          title: "Action Failed",
+          description: error.message || "Could not deactivate the user. Please try again.",
         });
       }
     });
@@ -138,13 +137,13 @@ function UsersTableComponent({ users, onEditUser }: UsersTableProps) {
                                             <AlertDialogHeader>
                                                 <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
                                                 <AlertDialogDescription>
-                                                    This action cannot be undone. This will permanently delete the user from authentication and the database.
+                                                    This action cannot be undone. This will mark the user as deleted and hide them from view.
                                                 </AlertDialogDescription>
                                             </AlertDialogHeader>
                                             <AlertDialogFooter>
                                                 <AlertDialogCancel>Cancel</AlertDialogCancel>
                                                 <AlertDialogAction onClick={() => handleDelete(user.id)} className="bg-destructive hover:bg-destructive/90">
-                                                    Delete
+                                                    Deactivate
                                                 </AlertDialogAction>
                                             </AlertDialogFooter>
                                         </AlertDialogContent>
