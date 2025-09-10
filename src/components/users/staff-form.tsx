@@ -16,7 +16,6 @@ import { useEffect } from "react";
 import { updateUser } from "@/lib/users";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
-import { useAuth } from "@/hooks/use-auth";
 import { createStaffUser } from "@/lib/users-server-actions";
 
 const staffFormSchema = z.object({
@@ -42,7 +41,6 @@ interface StaffFormProps {
 const staffGroupOptions = ["Teacher", "Admin Staff", "Indent Admin"];
 
 export function StaffForm({ staff, readOnly = false }: StaffFormProps) {
-    const { updateUser: updateAuthUser } = useAuth();
     const isEditing = !!staff;
     const { toast } = useToast();
     const router = useRouter();
@@ -62,9 +60,10 @@ export function StaffForm({ staff, readOnly = false }: StaffFormProps) {
             },
         },
     });
-
+    
+    // Create a new schema based on whether we are editing or creating
     const refinedSchema = isEditing
-        ? staffFormSchema.omit({ password: true })
+        ? staffFormSchema.omit({ password: true }) // No password needed for editing
         : staffFormSchema.refine(data => data.password && data.password.length >= 6, {
             message: "Password must be at least 6 characters.",
             path: ["password"],
@@ -111,15 +110,11 @@ export function StaffForm({ staff, readOnly = false }: StaffFormProps) {
                     canPostAnnouncements: data.staffDetails.canPostAnnouncements,
                     details: { ...staff.details, staffDetails: data.staffDetails },
                 };
-                const updatedUser = await updateUser(updatedUserData);
+                await updateUser(updatedUserData);
                 
-                if (updateAuthUser && updatedUser.id === staff.id) {
-                    await updateAuthUser(updatedUser);
-                }
-
                 toast({
                     title: "Profile Updated",
-                    description: "Your profile information has been successfully updated.",
+                    description: "The staff member's profile has been successfully updated.",
                 });
                 router.push('/users');
                 router.refresh();
@@ -135,6 +130,7 @@ export function StaffForm({ staff, readOnly = false }: StaffFormProps) {
                     email: data.staffDetails.emailID,
                     password: data.password,
                     role: userRole,
+                    canPostAnnouncements: data.staffDetails.canPostAnnouncements,
                     details: { staffDetails: data.staffDetails }
                 });
 

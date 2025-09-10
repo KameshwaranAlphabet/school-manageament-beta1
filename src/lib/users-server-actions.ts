@@ -3,8 +3,8 @@
 
 import * as admin from 'firebase-admin';
 import { db } from './firebase';
-import { doc, deleteDoc } from 'firebase/firestore';
-import type { User, StaffDetails } from '@/types';
+import { doc, setDoc, deleteDoc } from 'firebase/firestore';
+import type { User } from '@/types';
 
 function initializeFirebaseAdmin() {
   try {
@@ -29,7 +29,7 @@ function initializeFirebaseAdmin() {
 
 export async function createStaffUser(userData: Omit<User, 'id'>) {
     const auth = initializeFirebaseAdmin();
-    const { email, password, name, role, details } = userData;
+    const { email, password, name, role, canPostAnnouncements, details } = userData;
 
     if(!password) {
         throw new Error("Password is required to create a user.");
@@ -52,6 +52,7 @@ export async function createStaffUser(userData: Omit<User, 'id'>) {
         role,
         avatarUrl: '',
         lastSeen: new Date(),
+        canPostAnnouncements: canPostAnnouncements || false,
         details,
     };
     await setDoc(userRef, newUser);
