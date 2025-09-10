@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 import React, { createContext, useState, useEffect, useCallback } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import type { User, Role } from "@/types";
-import { addUser, getUsers } from "@/lib/users";
+import { updateUser as updateUserInDb, getUsers } from "@/lib/users";
 import { auth, db } from "@/lib/firebase";
 import { signInWithEmailAndPassword, onAuthStateChanged, signOut, createUserWithEmailAndPassword } from "firebase/auth";
 import { doc, getDoc, updateDoc, setDoc } from "firebase/firestore";
@@ -119,6 +119,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
               role,
               avatarUrl: '',
               lastSeen: new Date(),
+              isDeleted: false,
           };
 
           const [firstName, ...lastNameParts] = name.split(' ');
@@ -173,9 +174,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [router, user]);
   
   const updateUser = useCallback(async (updatedUserData: User) => {
-      // In a real app, this would be an API call.
-      // Here we simulate it and update our mock data and localStorage.
-      const updatedUser = await addUser(updatedUserData);
+      const updatedUser = await updateUserInDb(updatedUserData);
       setUser(updatedUser);
       localStorage.setItem("user", JSON.stringify(updatedUser));
   }, []);
