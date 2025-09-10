@@ -1,0 +1,83 @@
+
+"use client";
+
+import type { ReactNode } from "react";
+import { useAuth } from "@/hooks/use-auth";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import type { Role } from "@/types";
+import { Logo } from "@/components/logo";
+import { Loader2 } from "lucide-react";
+import Image from "next/image";
+
+const routePermissions: Record<string, Role[]> = {
+    '/dashboard': ["admin", "staff", "student", "indent-admin"],
+    '/announcements': ["admin", "staff", "student", "indent-admin"],
+    '/calendar': ["admin", "staff", "student", "indent-admin"],
+    '/cafeteria': ["admin", "staff", "student", "indent-admin"],
+    '/my-classes': ["staff", "student"],
+    '/indent': ["staff", "indent-admin", "admin"],
+    '/policies': ["admin", "staff", "student", "indent-admin"],
+    '/users': ["admin"],
+    '/helpdesk': ["admin", "staff", "student", "indent-admin"],
+    '/profile': ["admin", "staff", "student", "indent-admin"],
+    '/settings': ["admin", "staff", "student", "indent-admin"],
+};
+
+export function RouteGuard({ children }: { children: ReactNode }) {
+    const { user, loading } = useAuth();
+    const pathname = usePathname();
+    const router = useRouter();
+    const [isAuthorized, setIsAuthorized] = useState(false);
+
+    useEffect(() => {
+        if (loading) return;
+
+        if (!user) {
+            router.push('/');
+            return;
+        }
+
+        const requiredRoles = Object.entries(routePermissions).find(([route]) => pathname.startsWith(route))?.[1];
+        
+        if (requiredRoles && requiredRoles.includes(user.role)) {
+            setIsAuthorized(true);
+        } else if (pathname === '/auth-success' || pathname.startsWith('/users/edit/') || pathname === '/access-denied') { // Allow specific pages
+             setIsAuthorized(true);
+        } else {
+            router.push('/access-denied');
+        }
+
+    }, [user, loading, pathname, router]);
+
+    if (!isAuthorized || loading) {
+        return (
+            <div className="flex h-screen w-full items-center justify-center bg-background">
+                <div className="flex flex-col items-center gap-4">
+                     <div className="w-48">
+                        <Image
+                            src="https://www.myalphabet.school/static/media/alphabet-logo.21fc2646e59947790315.png"
+                            alt="MyaLphabet"
+                            width={213}
+                            height={53}
+                            className="object-contain w-full h-auto dark:hidden"
+                            priority
+                            />
+                        <Image
+                            src="https://www.myalphabet.school/static/media/alphabet-logo-white.450314fd7272c6a47d50.png"
+                            alt="MyaLphabet"
+                            width={213}
+                            height={53}
+                            className="object-contain w-full h-auto hidden dark:block"
+                            priority
+                            />
+                    </div>
+                    <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+                    <p className="text-muted-foreground">Loading & Verifying Access...</p>
+                </div>
+            </div>
+        )
+    }
+
+    return <>{children}</>;
+}

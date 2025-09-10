@@ -1,0 +1,22 @@
+
+.pastel-bg-1 { background-color: #ffd1dc; color: #5b21b6; }
+.pastel-bg-2 { background-color: #ffb3ba; color: #4c1d95; }
+.pastel-bg-3 { background-color: #ffdfba; color: #4a044e; }
+.pastel-bg-4 { background-color: #ffffba; color: #1e3a8a; }
+.pastel-bg-5 { background-color: #baffc9; color: #064e3b; }
+.pastel-bg-6 { background-color: #bae1ff; color: #1e1b4b; }
+.pastel-bg-7 { background-color: #d1baff; color: #000000; }
+.pastel-bg-8 { background-color: #f7b3ff; color: #020617; }
+.pastel-bg-9 { background-color: #c9c9c9; color: #1f2937; }
+.pastel-bg-10 { background-color: #fde2e4; color: #440a0a; }
+
+.dark .pastel-bg-1 { background-color: #4c1d95; color: #f5d0f5; }
+.dark .pastel-bg-2 { background-color: #7c2d12; color: #fef3c7; }
+.dark .pastel-bg-3 { background-color: #7f1d1d; color: #fee2e2; }
+.dark .pastel-bg-4 { background-color: #854d0e; color: #fefce8; }
+.dark .pastel-bg-5 { background-color: #064e3b; color: #d1fae5; }
+.dark .pastel-bg-6 { background-color: #1e3a8a; color: #dbeafe; }
+.dark .pastel-bg-7 { background-color: #4a044e; color: #f5d0f5; }
+.dark .pastel-bg-8 { background-color: #5b21b6; color: #ede9fe; }
+.dark .pastel-bg-9 { background-color: #374151; color: #e5e7eb; }
+.dark .pastel-bg-10 { background-color: #440a0a; color: #fde2e4; }
