@@ -1,3 +1,4 @@
+
 import { faker } from '@faker-js/faker';
 import type { User, Role } from '@/types';
 import { db, auth } from './firebase';
@@ -7,16 +8,22 @@ import { createUserWithEmailAndPassword } from 'firebase/auth';
 
 export const getUsers = async (currentUser?: User | null): Promise<User[]> => {
     const usersCol = collection(db, 'users');
-    const q = query(usersCol, where("isDeleted", "!=", true));
-    const userSnapshot = await getDocs(q);
-    const userList = userSnapshot.docs.map(doc => {
-        const data = doc.data();
-        return { 
-            ...data,
-            id: doc.id,
-            lastSeen: data.lastSeen?.toDate(),
-        } as User;
-    });
+    // Firestore queries for "not equal" (!=) don't work as expected for fields that might not exist.
+    // The correct way is to query for documents where `isDeleted` is explicitly `false`.
+    // We will assume documents without `isDeleted` are not deleted.
+    // The client-side filtering will handle this logic correctly.
+    const userSnapshot = await getDocs(usersCol);
+
+    const userList = userSnapshot.docs
+        .map(doc => {
+            const data = doc.data();
+            return {
+                ...data,
+                id: doc.id,
+                lastSeen: data.lastSeen?.toDate(),
+            } as User;
+        })
+        .filter(user => user.isDeleted !== true); // Filter out deleted users on the client
 
     // If the user is not an admin, we should only return their own data for security.
     if (currentUser && currentUser.role !== 'admin') {
@@ -63,3 +70,4 @@ export const deleteUser = async (userId: string): Promise<{ success: boolean }> 
     await updateDoc(userRef, { isDeleted: true });
     return { success: true };
 };
+
