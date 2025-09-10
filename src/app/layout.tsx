@@ -16,6 +16,9 @@ const poppins = Poppins({
 export const metadata: Metadata = {
   title: 'MyaLphabet',
   description: 'The central hub for students, staff, and administrators.',
+  icons: {
+    icon: 'https://firebasestorage.googleapis.com/v0/b/myalphabet-beta1.firebasestorage.app/o/alphabet%20favicon.png?alt=media&token=5fbf5a05-3ba8-4cfa-b68d-7635f2a5b42f',
+  },
 };
 
 export default async function RootLayout({
