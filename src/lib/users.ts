@@ -22,7 +22,9 @@ export const getUsers = async (currentUser?: User | null): Promise<User[]> => {
             } as User;
         });
 
-    if (currentUser && currentUser.role !== 'admin') {
+    const adminRoles: Role[] = ['admin', 'indent-admin'];
+
+    if (currentUser && !adminRoles.includes(currentUser.role)) {
         const self = userList.find(u => u.id === currentUser.id);
         return self ? [self] : [];
     }
