@@ -13,10 +13,9 @@ import type { User, Role } from "@/types";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
 import { Checkbox } from "../ui/checkbox";
 import { useEffect } from "react";
-import { updateUser } from "@/lib/users";
+import { updateUser, addUser } from "@/lib/users";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
-import { useAuth } from "@/hooks/use-auth";
 
 
 const staffFormSchema = z.object({
@@ -45,7 +44,6 @@ export function StaffForm({ staff, readOnly = false }: StaffFormProps) {
     const isEditing = !!staff;
     const { toast } = useToast();
     const router = useRouter();
-    const { register, logout } = useAuth();
     
     const form = useForm<StaffFormData>({
         resolver: zodResolver(staffFormSchema),
@@ -121,23 +119,28 @@ export function StaffForm({ staff, readOnly = false }: StaffFormProps) {
                 router.refresh();
 
             } else {
-                if (!data.password) {
+                 if (!data.password) {
                     throw new Error("A password must be provided to create a new user.");
                 }
                 const name = `${data.staffDetails.firstName} ${data.staffDetails.lastName}`;
                 
-                await register(
+                const newUserData: Omit<User, 'id'> = {
                     name,
-                    data.staffDetails.emailID,
-                    data.password,
-                    userRole,
-                );
+                    email: data.staffDetails.emailID,
+                    role: userRole,
+                    canPostAnnouncements: data.staffDetails.canPostAnnouncements,
+                    details: { staffDetails: data.staffDetails },
+                    password: data.password
+                };
+                
+                await addUser(newUserData);
                 
                 toast({
                     title: "Staff Created",
-                    description: `${name} has been added to the system. You will be logged out.`,
+                    description: `${name} has been added to the system.`,
                 });
-                await logout();
+                router.push('/users');
+                router.refresh();
             }
         } catch (error: any) {
              let errorMessage = "Could not save the staff member. Please try again.";

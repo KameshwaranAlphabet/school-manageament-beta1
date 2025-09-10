@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Loader2 } from "lucide-react";
 import type { User } from "@/types";
-import { updateUser } from "@/lib/users";
+import { updateUser, addUser } from "@/lib/users";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -38,7 +38,7 @@ export function StudentForm({ student, readOnly = false }: StudentFormProps) {
     const isEditing = !!student;
     const { toast } = useToast();
     const router = useRouter();
-    const { updateUser: updateAuthUser, register, logout } = useAuth();
+    const { updateUser: updateAuthUser } = useAuth();
     
     const form = useForm<StudentFormData>({
         resolver: zodResolver(studentFormSchema),
@@ -90,19 +90,24 @@ export function StudentForm({ student, readOnly = false }: StudentFormProps) {
                 }
                 
                 const name = `${data.studentDetails.firstName} ${data.studentDetails.lastName}`;
-
-                await register(
+                
+                const newUserData: Omit<User, 'id'> = {
                     name,
-                    data.studentDetails.studentEmail,
-                    data.password,
-                    'student'
-                );
+                    email: data.studentDetails.studentEmail,
+                    role: 'student',
+                    studentId: data.studentDetails.studentId,
+                    details: { studentDetails: data.studentDetails },
+                    password: data.password
+                };
+                
+                await addUser(newUserData);
                 
                 toast({
                     title: "Student Created",
-                    description: `${name} has been added to the system. You will be logged out.`,
+                    description: `${name} has been added to the system.`,
                 });
-                await logout();
+                 router.push('/users');
+                 router.refresh();
             }
         } catch (error: any) {
             let errorMessage = "Could not save the student. Please try again.";
