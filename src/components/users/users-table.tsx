@@ -23,6 +23,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
 import { deleteUser } from "@/lib/users";
 import { useAuth } from "@/hooks/use-auth";
+import { deleteUserCompletely } from "@/lib/users-server-actions";
 
 interface UsersTableProps {
   users: User[];
@@ -46,18 +47,18 @@ function UsersTableComponent({ users, onEditUser }: UsersTableProps) {
   const handleDelete = (userIdToDelete: string) => {
     startTransition(async () => {
       try {
-        await deleteUser(userIdToDelete);
+        await deleteUserCompletely(userIdToDelete);
         toast({
           title: "User Deleted",
-          description: "The user has been marked as deleted and is now hidden.",
+          description: "The user has been permanently deleted from the system.",
         });
         router.refresh(); 
-      } catch (error) {
+      } catch (error: any) {
         console.error(error);
         toast({
           variant: "destructive",
           title: "Deletion Failed",
-          description: "Could not delete the user. Please try again.",
+          description: error.message || "Could not delete the user. Please try again.",
         });
       }
     });
@@ -137,7 +138,7 @@ function UsersTableComponent({ users, onEditUser }: UsersTableProps) {
                                             <AlertDialogHeader>
                                                 <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
                                                 <AlertDialogDescription>
-                                                    This will hide the user from all lists and effectively delete them from the UI. This action can be undone by an administrator in the database.
+                                                    This action cannot be undone. This will permanently delete the user from authentication and the database.
                                                 </AlertDialogDescription>
                                             </AlertDialogHeader>
                                             <AlertDialogFooter>

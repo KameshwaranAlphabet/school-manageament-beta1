@@ -17,6 +17,7 @@ import { updateUser } from "@/lib/users";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/use-auth";
+import { createStaffUser } from "@/lib/users-server-actions";
 
 const staffFormSchema = z.object({
   password: z.string().optional(),
@@ -41,7 +42,7 @@ interface StaffFormProps {
 const staffGroupOptions = ["Teacher", "Admin Staff", "Indent Admin"];
 
 export function StaffForm({ staff, readOnly = false }: StaffFormProps) {
-    const { updateUser: updateAuthUser, register } = useAuth();
+    const { updateUser: updateAuthUser } = useAuth();
     const isEditing = !!staff;
     const { toast } = useToast();
     const router = useRouter();
@@ -49,7 +50,7 @@ export function StaffForm({ staff, readOnly = false }: StaffFormProps) {
     const form = useForm<StaffFormData>({
         resolver: zodResolver(staffFormSchema),
         defaultValues: {
-            password: '', // Password not shown for edits or readonly
+            password: '',
             staffDetails: {
                 employeeId: staff?.details?.staffDetails?.employeeId || '',
                 firstName: staff?.details?.staffDetails?.firstName || '',
@@ -112,7 +113,6 @@ export function StaffForm({ staff, readOnly = false }: StaffFormProps) {
                 };
                 const updatedUser = await updateUser(updatedUserData);
                 
-                // if we are updating the currently logged in user, update the auth context
                 if (updateAuthUser && updatedUser.id === staff.id) {
                     await updateAuthUser(updatedUser);
                 }
@@ -128,9 +128,15 @@ export function StaffForm({ staff, readOnly = false }: StaffFormProps) {
                  if (!data.password) {
                     throw new Error("A password must be provided to create a new user.");
                 }
-
-                 const name = `${data.staffDetails.firstName} ${data.staffDetails.lastName}`;
-                 await register(name, data.staffDetails.emailID, data.password, userRole);
+                const name = `${data.staffDetails.firstName} ${data.staffDetails.lastName}`;
+                
+                await createStaffUser({
+                    name,
+                    email: data.staffDetails.emailID,
+                    password: data.password,
+                    role: userRole,
+                    details: { staffDetails: data.staffDetails }
+                });
 
                 toast({
                     title: "Staff Created",
