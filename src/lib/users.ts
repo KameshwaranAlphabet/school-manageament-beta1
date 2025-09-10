@@ -49,31 +49,6 @@ export const getUserById = async (id: string): Promise<User | null> => {
 }
 
 
-export const addUser = async (userData: Partial<User>): Promise<User> => {
-    if (!userData.email || !userData.password) {
-        throw new Error("Email and password are required to create a user.");
-    }
-    const userCredential = await createUserWithEmailAndPassword(auth, userData.email, userData.password);
-    const firebaseUser = userCredential.user;
-
-    const newUser: Omit<User, 'password'> = {
-        id: firebaseUser.uid,
-        name: userData.name || 'Unnamed User',
-        email: userData.email,
-        role: userData.role || 'student',
-        avatarUrl: userData.avatarUrl || '',
-        lastSeen: new Date(),
-        isDeleted: false,
-        studentId: userData.studentId,
-        details: userData.details,
-        canPostAnnouncements: userData.canPostAnnouncements,
-    };
-
-    await setDoc(doc(db, 'users', firebaseUser.uid), newUser);
-
-    return newUser as User;
-};
-
 export const updateUser = async (updatedUser: User): Promise<User> => {
     const userRef = doc(db, 'users', updatedUser.id);
     const { password, ...userDataToSave } = updatedUser;

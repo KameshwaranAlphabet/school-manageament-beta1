@@ -14,7 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from ".
 import { Checkbox } from "../ui/checkbox";
 import { useEffect } from "react";
 import { useAuth } from "@/hooks/use-auth";
-import { updateUser, addUser } from "@/lib/users";
+import { updateUser } from "@/lib/users";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
 
@@ -45,7 +45,7 @@ export function StaffForm({ staff, readOnly = false }: StaffFormProps) {
     const isEditing = !!staff;
     const { toast } = useToast();
     const router = useRouter();
-    const { user: adminUser } = useAuth();
+    const { user: adminUser, register } = useAuth();
     
     const form = useForm<StaffFormData>({
         resolver: zodResolver(staffFormSchema),
@@ -126,16 +126,12 @@ export function StaffForm({ staff, readOnly = false }: StaffFormProps) {
                 }
                 const name = `${data.staffDetails.firstName} ${data.staffDetails.lastName}`;
                 
-                const newUserPartial = {
-                    name,
-                    email: data.staffDetails.emailID,
-                    password: data.password,
-                    role: userRole,
+                const userDetails = {
                     canPostAnnouncements: data.staffDetails.canPostAnnouncements,
-                    details: { staffDetails: data.staffDetails },
+                    details: { staffDetails: data.staffDetails }
                 }
 
-                await addUser(newUserPartial);
+                await register(name, data.staffDetails.emailID, data.password, userRole, userDetails);
                 
                 toast({
                     title: "Staff Created",

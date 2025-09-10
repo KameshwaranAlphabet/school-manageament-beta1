@@ -1,5 +1,4 @@
 
-
 "use client";
 
 import type { ReactNode } from "react";
@@ -15,7 +14,7 @@ import { doc, getDoc, updateDoc, setDoc } from "firebase/firestore";
 interface AuthContextType {
   user: User | null;
   login: (email: string, pass: string) => Promise<void>;
-  register: (name: string, email: string, pass: string, role: Role) => Promise<void>;
+  register: (name: string, email: string, pass: string, role: Role, details?: any) => Promise<User>;
   logout: () => void;
   updateUser: (user: User) => Promise<void>;
   loading: boolean;
@@ -112,16 +111,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
   
   const register = useCallback(
-    async (name: string, email: string, pass: string, role: Role) => {
+    async (name: string, email: string, pass: string, role: Role, details?: any): Promise<User> => {
       if (!name) throw new Error("Name is required.");
       if (!email) throw new Error("Email is required.");
       if (!pass || pass.length < 6) throw new Error("Password must be at least 6 characters.");
       
+      // Hold onto the current admin user's credentials
+      const currentAdmin = auth.currentUser;
+      const adminEmail = process.env.NEXT_PUBLIC_ADMIN_EMAIL;
+      const adminPassword = process.env.NEXT_PUBLIC_ADMIN_PASSWORD;
+
+
+      if (!currentAdmin && (!adminEmail || !adminPassword)) {
+        throw new Error("Admin credentials not configured for re-authentication.");
+      }
+
       try {
           const userCredential = await createUserWithEmailAndPassword(auth, email, pass);
           const firebaseUser = userCredential.user;
 
-          const newUser: Omit<User, 'password'> = {
+          const newUser: User = {
               id: firebaseUser.uid,
               name,
               email,
@@ -129,35 +138,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
               avatarUrl: '',
               lastSeen: new Date(),
               isDeleted: false,
+              ...details
           };
-
-          const [firstName, ...lastNameParts] = name.split(' ');
-          const lastName = lastNameParts.join(' ');
-
-          if (role === 'student') {
-            newUser.details = { studentDetails: { studentId: '', firstName, lastName, studentEmail: email } };
-          } else if (role === 'staff' || role === 'admin') {
-            newUser.details = { staffDetails: { employeeId: '', firstName, lastName, emailID: email, mobileNumber: '', staffGroup: role === 'admin' ? 'Admin Staff' : 'Teacher' }};
-          } else if (role === 'parent') {
-             newUser.details = { parentDetails: { firstName, lastName, email } };
-          }
           
           await setDoc(doc(db, 'users', firebaseUser.uid), newUser);
           
-          // onAuthStateChanged will handle setting the user state, but we can optimistically set it here
-          // This isn't strictly necessary but can make the UI feel faster.
-          const userWithDate = {
-              ...newUser,
-              lastSeen: newUser.lastSeen,
-          } as User;
-          setUser(userWithDate);
-          localStorage.setItem("user", JSON.stringify(userWithDate));
+          // After creating the new user, Firebase automatically signs them in.
+          // We need to sign the admin back in.
+          if (currentAdmin) {
+             await signInWithEmailAndPassword(auth, currentAdmin.email!, adminPassword!);
+          } else if(adminEmail && adminPassword) {
+             await signInWithEmailAndPassword(auth, adminEmail, adminPassword);
+          }
+
+          return newUser;
 
       } catch (error: any) {
            if (error.code === 'auth/email-already-in-use') {
                 throw new Error("An account with this email address already exists.");
             }
             console.error("Registration Error:", error);
+            // Attempt to sign admin back in even if user creation failed.
+             if (currentAdmin) {
+                 await signInWithEmailAndPassword(auth, currentAdmin.email!, adminPassword!);
+             } else if(adminEmail && adminPassword) {
+                await signInWithEmailAndPassword(auth, adminEmail, adminPassword);
+             }
             throw new Error(error.message || "An unknown registration error occurred.");
       }
     },
