@@ -46,6 +46,7 @@ export type User = {
   };
   // Optional password for user creation
   password?: string;
+  isDeleted?: boolean;
 };
 
 export type EventCategory = {

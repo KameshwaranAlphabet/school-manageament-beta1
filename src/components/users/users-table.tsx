@@ -21,7 +21,7 @@ import { memo, useTransition } from "react";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "../ui/alert-dialog";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
-import { deleteUserCompletely } from "@/lib/users-server-actions";
+import { deleteUser } from "@/lib/users";
 import { useAuth } from "@/hooks/use-auth";
 
 interface UsersTableProps {
@@ -46,10 +46,10 @@ function UsersTableComponent({ users, onEditUser }: UsersTableProps) {
   const handleDelete = (userIdToDelete: string) => {
     startTransition(async () => {
       try {
-        await deleteUserCompletely(userIdToDelete);
+        await deleteUser(userIdToDelete);
         toast({
           title: "User Deleted",
-          description: "The user has been permanently deleted.",
+          description: "The user has been marked as deleted and is now hidden.",
         });
         router.refresh(); 
       } catch (error) {
@@ -137,7 +137,7 @@ function UsersTableComponent({ users, onEditUser }: UsersTableProps) {
                                             <AlertDialogHeader>
                                                 <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
                                                 <AlertDialogDescription>
-                                                    This action cannot be undone. This will permanently delete the user's account and all associated data.
+                                                    This will hide the user from all lists and effectively delete them from the UI. This action can be undone by an administrator in the database.
                                                 </AlertDialogDescription>
                                             </AlertDialogHeader>
                                             <AlertDialogFooter>
