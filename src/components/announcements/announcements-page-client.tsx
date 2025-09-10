@@ -158,7 +158,10 @@ export function AnnouncementsPageClient({ initialAnnouncements, initialClasses }
                                     Select the audience and category for your announcement.
                                 </DialogDescription>
                             </DialogHeader>
-                            <PostAnnouncementForm onAnnouncementPosted={handleAnnouncementPosted} />
+                            <PostAnnouncementForm 
+                                onAnnouncementPosted={handleAnnouncementPosted} 
+                                classes={initialClasses} 
+                            />
                         </DialogContent>
                     </Dialog>
                 )}
