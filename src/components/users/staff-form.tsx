@@ -14,10 +14,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from ".
 import { Checkbox } from "../ui/checkbox";
 import { useEffect } from "react";
 import { useAuth } from "@/hooks/use-auth";
-import { updateUser } from "@/lib/users";
+import { updateUser, addUser } from "@/lib/users";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
-import { auth } from "@/lib/firebase";
 
 
 const staffFormSchema = z.object({
@@ -46,7 +45,7 @@ export function StaffForm({ staff, readOnly = false }: StaffFormProps) {
     const isEditing = !!staff;
     const { toast } = useToast();
     const router = useRouter();
-    const { register } = useAuth();
+    const { user: adminUser } = useAuth();
     
     const form = useForm<StaffFormData>({
         resolver: zodResolver(staffFormSchema),
@@ -127,15 +126,24 @@ export function StaffForm({ staff, readOnly = false }: StaffFormProps) {
                 }
                 const name = `${data.staffDetails.firstName} ${data.staffDetails.lastName}`;
                 
-                await register(name, data.staffDetails.emailID, data.password, userRole);
+                const newUserPartial = {
+                    name,
+                    email: data.staffDetails.emailID,
+                    password: data.password,
+                    role: userRole,
+                    canPostAnnouncements: data.staffDetails.canPostAnnouncements,
+                    details: { staffDetails: data.staffDetails },
+                }
+
+                await addUser(newUserPartial);
                 
                 toast({
                     title: "Staff Created",
-                    description: `${name} has been added. You have been signed out for security. Please log in again to continue.`,
+                    description: `${name} has been added to the system.`,
                 });
                 
-                await auth.signOut();
-                router.push('/users'); // Go back to users page, admin is now logged out.
+                router.push('/users');
+                router.refresh();
             }
         } catch (error: any) {
              let errorMessage = "Could not save the staff member. Please try again.";

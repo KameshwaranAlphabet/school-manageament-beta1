@@ -4,6 +4,7 @@ import { faker } from '@faker-js/faker';
 import type { User, Role } from '@/types';
 import { db, auth } from './firebase';
 import { collection, getDocs, doc, setDoc, updateDoc, deleteDoc, getDoc, query, where } from 'firebase/firestore';
+import { createUserWithEmailAndPassword } from 'firebase/auth';
 
 
 export const getUsers = async (currentUser?: User | null): Promise<User[]> => {
@@ -46,6 +47,32 @@ export const getUserById = async (id: string): Promise<User | null> => {
         lastSeen: data.lastSeen?.toDate(),
     } as User;
 }
+
+
+export const addUser = async (userData: Partial<User>): Promise<User> => {
+    if (!userData.email || !userData.password) {
+        throw new Error("Email and password are required to create a user.");
+    }
+    const userCredential = await createUserWithEmailAndPassword(auth, userData.email, userData.password);
+    const firebaseUser = userCredential.user;
+
+    const newUser: Omit<User, 'password'> = {
+        id: firebaseUser.uid,
+        name: userData.name || 'Unnamed User',
+        email: userData.email,
+        role: userData.role || 'student',
+        avatarUrl: userData.avatarUrl || '',
+        lastSeen: new Date(),
+        isDeleted: false,
+        studentId: userData.studentId,
+        details: userData.details,
+        canPostAnnouncements: userData.canPostAnnouncements,
+    };
+
+    await setDoc(doc(db, 'users', firebaseUser.uid), newUser);
+
+    return newUser as User;
+};
 
 export const updateUser = async (updatedUser: User): Promise<User> => {
     const userRef = doc(db, 'users', updatedUser.id);

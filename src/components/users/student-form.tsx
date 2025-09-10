@@ -10,11 +10,10 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Loader2 } from "lucide-react";
 import type { User } from "@/types";
 import { useAuth } from "@/hooks/use-auth";
-import { updateUser } from "@/lib/users";
+import { updateUser, addUser } from "@/lib/users";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { auth } from "@/lib/firebase";
 
 
 const studentFormSchema = z.object({
@@ -39,7 +38,7 @@ export function StudentForm({ student, readOnly = false }: StudentFormProps) {
     const isEditing = !!student;
     const { toast } = useToast();
     const router = useRouter();
-    const { updateUser: updateAuthUser, register } = useAuth();
+    const { updateUser: updateAuthUser } = useAuth();
     
     const form = useForm<StudentFormData>({
         resolver: zodResolver(studentFormSchema),
@@ -92,15 +91,24 @@ export function StudentForm({ student, readOnly = false }: StudentFormProps) {
                 
                 const name = `${data.studentDetails.firstName} ${data.studentDetails.lastName}`;
                 
-                await register(name, data.studentDetails.studentEmail, data.password, 'student');
-                
+                const newUserPartial = {
+                    name,
+                    email: data.studentDetails.studentEmail,
+                    password: data.password,
+                    role: 'student' as const,
+                    studentId: data.studentDetails.studentId,
+                    details: { studentDetails: data.studentDetails }
+                }
+
+                await addUser(newUserPartial);
+
                  toast({
                     title: "Student Created",
-                    description: `${name} has been added. You have been signed out for security. Please log in again to continue.`,
+                    description: `${name} has been added to the system.`,
                 });
                 
-                await auth.signOut();
                 router.push('/users');
+                router.refresh();
             }
         } catch (error: any) {
             let errorMessage = "Could not save the student. Please try again.";
