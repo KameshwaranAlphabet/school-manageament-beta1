@@ -29,7 +29,7 @@ export const getAllTickets = async (): Promise<SupportTicket[]> => {
     return snapshot.docs.map(toSupportTicket);
 }
 
-export const addTicket = async (ticketData: Omit<SupportTicket, 'id' | 'ticketId' | 'createdAt' | 'updatedAt' | 'status'>): Promise<SupportTicket> => {
+export const addTicket = async (ticketData: Omit<SupportTicket, 'id' | 'ticketId' | 'createdAt' | 'updatedAt' | 'status' | 'submittedByName' | 'submittedByAvatar'>, user: User): Promise<SupportTicket> => {
     const counterRef = doc(db, 'counters', 'tickets');
     
     let ticketNumber;
@@ -46,6 +46,9 @@ export const addTicket = async (ticketData: Omit<SupportTicket, 'id' | 'ticketId
 
     const newTicketData = {
         ...ticketData,
+        submittedById: user.id,
+        submittedByName: user.name,
+        submittedByAvatar: user.avatarUrl || '',
         ticketId: `TCK-${String(ticketNumber).padStart(3, '0')}`,
         status: 'Open' as TicketStatus,
         createdAt: new Date(),
@@ -72,5 +75,8 @@ export const updateTicketStatus = async (ticketId: string, status: TicketStatus,
 
     await updateDoc(ticketRef, updateData);
     
-    return { id: ticketId, ...updateData } as SupportTicket;
+    // In a real app you'd fetch the updated doc, but for client-side updates this is fine
+    // This part is a bit of a mock as we don't have the full ticket object here.
+    const docSnap = await getDoc(ticketRef);
+    return toSupportTicket(docSnap);
 }

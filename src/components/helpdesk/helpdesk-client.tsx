@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import { useState, useMemo } from 'react';
@@ -63,7 +64,7 @@ export function HelpdeskClient({ initialTickets, allUsers }: HelpdeskClientProps
     const handleTicketSubmit = async (data: { subject: string, category: TicketCategory, description: string }) => {
         if (!user) return;
         try {
-            await addTicket({ ...data, submittedById: user.id });
+            await addTicket(data, user);
             toast({ title: "Ticket Submitted!", description: "We've received your request and will get back to you shortly." });
             setIsDialogOpen(false);
             await refreshTickets();
@@ -131,7 +132,6 @@ export function HelpdeskClient({ initialTickets, allUsers }: HelpdeskClientProps
             
             <TicketList 
                 tickets={displayedTickets}
-                allUsers={allUsers}
                 isAdmin={isAdmin}
                 onStatusChange={handleStatusChange}
             />

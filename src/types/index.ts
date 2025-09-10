@@ -131,6 +131,8 @@ export type SupportTicket = {
   description: string;
   status: TicketStatus;
   submittedById: string;
+  submittedByName: string;
+  submittedByAvatar: string;
   createdAt: Date;
   updatedAt: Date;
   resolvedById?: string;

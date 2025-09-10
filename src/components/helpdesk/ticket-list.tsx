@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import type { SupportTicket, User, TicketStatus } from "@/types";
@@ -15,7 +16,6 @@ import { useMemo } from "react";
 
 interface TicketListProps {
     tickets: SupportTicket[];
-    allUsers: User[];
     isAdmin: boolean;
     onStatusChange: (ticketId: string, status: TicketStatus) => void;
 }
@@ -26,13 +26,7 @@ const statusColors: Record<TicketStatus, string> = {
     'Closed': 'bg-green-100 text-green-800 border-green-200 dark:bg-green-900/50 dark:text-green-200 dark:border-green-700',
 }
 
-export function TicketList({ tickets, allUsers, isAdmin, onStatusChange }: TicketListProps) {
-    
-    const usersById = useMemo(() => {
-        const map = new Map<string, User>();
-        allUsers.forEach(u => map.set(u.id, u));
-        return map;
-    }, [allUsers]);
+export function TicketList({ tickets, isAdmin, onStatusChange }: TicketListProps) {
     
     return (
         <Card>
@@ -59,20 +53,19 @@ export function TicketList({ tickets, allUsers, isAdmin, onStatusChange }: Ticke
                                 </TableRow>
                             ) : (
                                 tickets.map(ticket => {
-                                    const user = usersById.get(ticket.submittedById);
                                     return (
                                         <TableRow key={ticket.id}>
                                             <TableCell className="font-mono text-xs">{ticket.ticketId}</TableCell>
                                              {isAdmin && (
                                                 <TableCell className="hidden md:table-cell">
-                                                    {user ? (
+                                                    {ticket.submittedByName ? (
                                                          <div className="flex items-center gap-2">
                                                             <Avatar className="h-7 w-7">
-                                                                <AvatarImage src={user.avatarUrl} alt={user.name} />
-                                                                <AvatarFallback className={getUserColor(user.name)}>{getUserInitials(user.name)}</AvatarFallback>
+                                                                <AvatarImage src={ticket.submittedByAvatar} alt={ticket.submittedByName} />
+                                                                <AvatarFallback className={getUserColor(ticket.submittedByName)}>{getUserInitials(ticket.submittedByName)}</AvatarFallback>
                                                             </Avatar>
                                                             <div className="min-w-0">
-                                                                <span className="font-medium truncate block">{user.name}</span>
+                                                                <span className="font-medium truncate block">{ticket.submittedByName}</span>
                                                             </div>
                                                         </div>
                                                     ) : 'Unknown User'}
@@ -80,9 +73,9 @@ export function TicketList({ tickets, allUsers, isAdmin, onStatusChange }: Ticke
                                             )}
                                             <TableCell className="font-medium">
                                                 <span className="truncate block">{ticket.subject}</span>
-                                                {isAdmin && user && (
+                                                {isAdmin && ticket.submittedByName && (
                                                      <div className="md:hidden text-xs text-muted-foreground">
-                                                        by {user.name}
+                                                        by {ticket.submittedByName}
                                                     </div>
                                                 )}
                                             </TableCell>
