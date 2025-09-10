@@ -13,10 +13,7 @@ import type { User } from "@/types";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
 import { Checkbox } from "../ui/checkbox";
 import { useEffect } from "react";
-import { updateUser } from "@/lib/users";
-import { auth, db } from "@/lib/firebase";
-import { createUserWithEmailAndPassword } from "firebase/auth";
-import { setDoc, doc } from "firebase/firestore";
+import { updateUser, addUser } from "@/lib/users";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/use-auth";
@@ -32,15 +29,6 @@ const staffFormSchema = z.object({
     staffGroup: z.string().min(1, "Required"),
     canPostAnnouncements: z.boolean().optional(),
   }),
-}).refine(data => {
-    // If password exists (meaning it's a new user form), it must be at least 6 characters
-    if (data.password !== undefined && data.password !== null && data.password !== '') {
-        return data.password.length >= 6;
-    }
-    return true;
-}, {
-    message: "Password must be at least 6 characters",
-    path: ["password"],
 });
 
 type StaffFormData = z.infer<typeof staffFormSchema>;
@@ -73,6 +61,15 @@ export function StaffForm({ staff, readOnly = false }: StaffFormProps) {
             },
         },
     });
+
+    const refinedSchema = isEditing
+        ? staffFormSchema.omit({ password: true })
+        : staffFormSchema.refine(data => data.password && data.password.length >= 6, {
+            message: "Password must be at least 6 characters.",
+            path: ["password"],
+          });
+
+    form.resolver = zodResolver(refinedSchema);
     
     const staffGroup = form.watch('staffDetails.staffGroup');
 
@@ -132,22 +129,16 @@ export function StaffForm({ staff, readOnly = false }: StaffFormProps) {
                     throw new Error("A password must be provided to create a new user.");
                 }
 
-                // Create user in Firebase Auth
-                const userCredential = await createUserWithEmailAndPassword(auth, data.staffDetails.emailID, data.password);
-                const firebaseUser = userCredential.user;
-
-                // Create user in Firestore
-                const newUser: Omit<User, 'password'> = {
-                    id: firebaseUser.uid,
+                const newUser: Omit<User, 'id'> = {
                     name: `${data.staffDetails.firstName} ${data.staffDetails.lastName}`,
                     email: data.staffDetails.emailID,
                     role: userRole,
                     canPostAnnouncements: data.staffDetails.canPostAnnouncements,
                     details: { staffDetails: data.staffDetails },
-                    avatarUrl: '', 
-                    lastSeen: new Date(),
+                    avatarUrl: '',
+                    password: data.password,
                 };
-                await setDoc(doc(db, 'users', firebaseUser.uid), newUser);
+                await addUser(newUser);
 
                 toast({
                     title: "Staff Created",

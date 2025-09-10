@@ -9,10 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Loader2 } from "lucide-react";
 import type { User } from "@/types";
-import { updateUser } from "@/lib/users";
-import { auth, db } from "@/lib/firebase";
-import { createUserWithEmailAndPassword } from "firebase/auth";
-import { setDoc, doc } from "firebase/firestore";
+import { updateUser, addUser } from "@/lib/users";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -27,15 +24,6 @@ const studentFormSchema = z.object({
     studentEmail: z.string().email("Please enter a valid email"),
   }),
   password: z.string().optional(),
-}).refine(data => {
-    // If password exists (meaning it's a new user form), it must be at least 6 characters
-    if (data.password !== undefined && data.password !== null && data.password !== '') {
-        return data.password.length >= 6;
-    }
-    return true;
-}, {
-    message: "Password must be at least 6 characters",
-    path: ["password"],
 });
 
 
@@ -64,6 +52,16 @@ export function StudentForm({ student, readOnly = false }: StudentFormProps) {
             password: '',
         },
     });
+    
+    const refinedSchema = isEditing
+        ? studentFormSchema.omit({ password: true })
+        : studentFormSchema.refine(data => data.password && data.password.length >= 6, {
+            message: "Password must be at least 6 characters.",
+            path: ["password"],
+          });
+
+    form.resolver = zodResolver(refinedSchema);
+
 
     const onSubmit = async (data: StudentFormData) => {
          try {
@@ -90,23 +88,18 @@ export function StudentForm({ student, readOnly = false }: StudentFormProps) {
                  if (!data.password) {
                     throw new Error("A password must be provided to create a new user.");
                 }
-
-                 // Create user in Firebase Auth
-                const userCredential = await createUserWithEmailAndPassword(auth, data.studentDetails.studentEmail, data.password);
-                const firebaseUser = userCredential.user;
-
-                // Create user in Firestore
-                const newUser: Omit<User, 'password'> = {
-                    id: firebaseUser.uid,
+                
+                const newUser: Omit<User, 'id'> = {
                     name: `${data.studentDetails.firstName} ${data.studentDetails.lastName}`,
                     email: data.studentDetails.studentEmail,
                     role: 'student',
                     studentId: data.studentDetails.studentId,
                     details: { studentDetails: data.studentDetails },
                     avatarUrl: '',
-                    lastSeen: new Date(),
+                    password: data.password
                 };
-                await setDoc(doc(db, 'users', firebaseUser.uid), newUser);
+
+                await addUser(newUser);
 
                 toast({
                     title: "Student Created",
