@@ -70,7 +70,7 @@ export default function LoginPage() {
           <CardHeader className="text-center">
               <Link href="/dashboard" className="mb-2 flex justify-center">
                   <Image 
-                    src="https://www.myalphabet.school/static/media/alphabet-logo.21fc2646e59947790315.png" 
+                    src="https://firebasestorage.googleapis.com/v0/b/myalphabet-beta1.firebasestorage.app/o/aLphabet%20logo%20Black.png?alt=media&token=f7bebc6b-4d93-4d5b-9fcc-eed51690538c" 
                     alt="aLphabet School Logo"
                     width={220}
                     height={55}
@@ -78,7 +78,7 @@ export default function LoginPage() {
                     priority
                   />
                   <Image 
-                    src="https://www.myalphabet.school/static/media/alphabet-logo-white.450314fd7272c6a47d50.png" 
+                    src="https://firebasestorage.googleapis.com/v0/b/myalphabet-beta1.firebasestorage.app/o/aLphabet%20logo%20white.png?alt=media&token=cb819c60-dfd7-4e47-a393-05ee062bb21b" 
                     alt="aLphabet School Logo"
                     width={220}
                     height={55}
