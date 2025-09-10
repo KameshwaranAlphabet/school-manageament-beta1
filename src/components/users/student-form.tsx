@@ -14,6 +14,7 @@ import { updateUser } from "@/lib/users";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { auth } from "@/lib/firebase";
 
 
 const studentFormSchema = z.object({
@@ -38,7 +39,7 @@ export function StudentForm({ student, readOnly = false }: StudentFormProps) {
     const isEditing = !!student;
     const { toast } = useToast();
     const router = useRouter();
-    const { updateUser: updateAuthUser, register, logout } = useAuth();
+    const { updateUser: updateAuthUser, register } = useAuth();
     
     const form = useForm<StudentFormData>({
         resolver: zodResolver(studentFormSchema),
@@ -93,12 +94,13 @@ export function StudentForm({ student, readOnly = false }: StudentFormProps) {
                 
                 await register(name, data.studentDetails.studentEmail, data.password, 'student');
                 
-                toast({
+                 toast({
                     title: "Student Created",
-                    description: `${name} has been added to the system. You have been logged out.`,
+                    description: `${name} has been added. You have been signed out for security. Please log in again to continue.`,
                 });
                 
-                await logout();
+                await auth.signOut();
+                router.push('/users');
             }
         } catch (error: any) {
             let errorMessage = "Could not save the student. Please try again.";

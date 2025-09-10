@@ -17,6 +17,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { updateUser } from "@/lib/users";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
+import { auth } from "@/lib/firebase";
 
 
 const staffFormSchema = z.object({
@@ -45,7 +46,7 @@ export function StaffForm({ staff, readOnly = false }: StaffFormProps) {
     const isEditing = !!staff;
     const { toast } = useToast();
     const router = useRouter();
-    const { register, logout } = useAuth();
+    const { register } = useAuth();
     
     const form = useForm<StaffFormData>({
         resolver: zodResolver(staffFormSchema),
@@ -130,11 +131,11 @@ export function StaffForm({ staff, readOnly = false }: StaffFormProps) {
                 
                 toast({
                     title: "Staff Created",
-                    description: `${name} has been added. You have been logged out.`,
+                    description: `${name} has been added. You have been signed out for security. Please log in again to continue.`,
                 });
                 
-                // Log out the admin after successful creation
-                await logout();
+                await auth.signOut();
+                router.push('/users'); // Go back to users page, admin is now logged out.
             }
         } catch (error: any) {
              let errorMessage = "Could not save the staff member. Please try again.";
