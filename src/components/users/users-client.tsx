@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import type { User } from "@/types";
 import { UsersTable } from "./users-table";
 import { Button } from "../ui/button";
@@ -9,15 +9,23 @@ import { Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
 import { Tabs, TabsList, TabsTrigger } from "../ui/tabs";
+import { useAuth } from "@/hooks/use-auth";
 
 interface UsersClientProps {
     initialUsers: User[];
 }
 
 export function UsersClient({ initialUsers }: UsersClientProps) {
+    const { user } = useAuth(); // We still need auth context for role checks inside table
     const [users, setUsers] = useState(initialUsers);
     const [activeTab, setActiveTab] = useState<'all' | 'staff' | 'student'>('all');
     const router = useRouter();
+
+    // The initialUsers prop populates the state, so we need to sync it.
+    useEffect(() => {
+        setUsers(initialUsers);
+    }, [initialUsers]);
+
 
     const handleOpenNewUserDialog = () => {
         const userType = activeTab === 'student' ? 'student' : 'staff';

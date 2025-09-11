@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import type { SchoolClass, User } from '@/types';
 import { Button } from '@/components/ui/button';
 import { Plus, Trash2 } from 'lucide-react';
@@ -23,12 +23,17 @@ export function ClassesClient({ initialClasses, initialUsers }: ClassesClientPro
     const { toast } = useToast();
     const router = useRouter();
 
+    useEffect(() => {
+        setClasses(initialClasses);
+    }, [initialClasses]);
+
     const teachers = useMemo(() => initialUsers.filter(u => u.role === 'staff'), [initialUsers]);
     const students = useMemo(() => initialUsers.filter(u => u.role === 'student'), [initialUsers]);
 
     const refreshClasses = async () => {
         const updatedClasses = await getClasses();
         setClasses(updatedClasses);
+        router.refresh(); // Refresh server components if needed
     };
 
     const handleOpenNewClassDialog = () => {
