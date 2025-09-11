@@ -122,8 +122,6 @@ export function StaffForm({ staff, readOnly = false }: StaffFormProps) {
                     description: "The staff member's profile has been successfully updated.",
                 });
                 router.push('/users');
-                router.refresh();
-
             } else {
                  if (!data.password) {
                     throw new Error("A password must be provided to create a new user.");
