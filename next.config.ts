@@ -25,7 +25,7 @@ const nextConfig: NextConfig = {
       },
       {
         protocol: 'https',
-        hostname: 'www.myalphabet.school',
+        hostname: 'app.myalphabet.school',
         port: '',
         pathname: '/**',
       },
