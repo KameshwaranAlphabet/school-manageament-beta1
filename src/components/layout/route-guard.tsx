@@ -43,7 +43,7 @@ export function RouteGuard({ children }: { children: ReactNode }) {
         // Specific redirect for admin role from dashboard to users page
         if (user.role === 'admin' && pathname === '/dashboard') {
             router.push('/users');
-            // No need to setIsAuthorized(true) here, the effect will re-run on the new path
+            // Stop further execution to prevent race conditions on re-render
             return;
         }
 
