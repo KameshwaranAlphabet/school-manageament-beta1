@@ -6,7 +6,7 @@ This guide will walk you through the process of connecting your custom domain `a
 
 ### **Part 1: Firebase Console Setup**
 
-First, you need to tell Firebase about your custom domain. Firebase will then give you the specific DNS records you need for GoDaddy.
+First, you need to tell Firebase about your custom domain. Firebase will then give you the specific DNS records you need to add in GoDaddy.
 
 1.  **Open Firebase Hosting**:
     *   Go to the [Firebase Console](https://console.firebase.google.com/).
@@ -18,7 +18,7 @@ First, you need to tell Firebase about your custom domain. Firebase will then gi
     *   When prompted, enter the domain you want to connect: `app.myalphabet.school`.
     *   Firebase will present you with a verification step and the required DNS records. **Keep this page open!** You will need to copy the values from here. The records will typically include:
         *   A **TXT record** for domain verification (to prove you own `myalphabet.school`).
-        *   Two **A records** that point your subdomain to Firebase's global CDN.
+        *   And either **two A records** OR **one CNAME record**. These point your subdomain to Firebase's global CDN.
 
 ---
 
@@ -37,7 +37,7 @@ Now, you will take the values provided by Firebase and enter them into your GoDa
 
 4.  **Add the DNS Records from Firebase**:
     *   You will now add the records Firebase gave you in Part 1.
-    *   Click the **"Add New Record"** button.
+    *   Click the **"Add New Record"** button for each record you need to add.
 
     **A. Add the Verification TXT Record:**
     *   **Type**: Select `TXT`.
@@ -46,8 +46,10 @@ Now, you will take the values provided by Firebase and enter them into your GoDa
     *   **TTL**: You can leave this as the default (usually 1 Hour).
     *   Click **"Save"**.
 
-    **B. Add the Firebase A Records:**
-    *   Firebase provides two IP addresses for its hosting service. You need to create an `A` record for each one.
+    **B. Add the Hosting Records (A or CNAME):**
+    *   Firebase will provide either A records or a CNAME record. Follow the instructions below for the type of record you see in the Firebase console.
+
+    **If Firebase provides two A records:**
     *   **First A Record:**
         *   **Type**: Select `A`.
         *   **Name**: Enter `app`.
@@ -61,6 +63,13 @@ Now, you will take the values provided by Firebase and enter them into your GoDa
         *   **Value**: Copy the **second** IP address from the Firebase setup page.
         *   **TTL**: Leave as default.
         *   Click **"Save"**.
+
+    **If Firebase provides one CNAME record:**
+    *   **Type**: Select `CNAME`.
+    *   **Name**: Enter `app`.
+    *   **Value**: Copy the domain name value (e.g., `something.web.app`) from the Firebase setup page.
+    *   **TTL**: Leave as default.
+    *   Click **"Save"**.
 
 ---
 
