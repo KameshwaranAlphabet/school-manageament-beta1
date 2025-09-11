@@ -43,11 +43,11 @@ export function RouteGuard({ children }: { children: ReactNode }) {
         // Specific redirect for admin role from dashboard to users page
         if (user.role === 'admin' && pathname === '/dashboard') {
             router.push('/users');
-            // Stop further execution to prevent race conditions on re-render
+            // We return here to let the effect re-run with the new pathname
             return;
         }
 
-        if (requiredRoles && requiredRoles.includes(user.role)) {
+       if (requiredRoles && requiredRoles.includes(user.role)) {
             setIsAuthorized(true);
         } else if (pathname === '/auth-success' || pathname.startsWith('/users/edit/') || pathname === '/access-denied') { // Allow specific pages
              setIsAuthorized(true);
