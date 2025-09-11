@@ -14,8 +14,6 @@ import { updateUser } from "@/lib/users";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { createNewUser } from "@/lib/users-server-actions";
-
 
 const studentFormSchema = z.object({
   studentDetails: z.object({
@@ -39,7 +37,7 @@ export function StudentForm({ student, readOnly = false }: StudentFormProps) {
     const isEditing = !!student;
     const { toast } = useToast();
     const router = useRouter();
-    const { updateUser: updateAuthUser } = useAuth();
+    const { updateUser: updateAuthUser, register } = useAuth();
     
     const form = useForm<StudentFormData>({
         resolver: zodResolver(studentFormSchema),
@@ -84,7 +82,6 @@ export function StudentForm({ student, readOnly = false }: StudentFormProps) {
                     description: "The student's profile information has been successfully updated.",
                 });
                  router.push('/users');
-                 router.refresh();
             } else {
                  if (!data.password) {
                     throw new Error("A password must be provided to create a new user.");
@@ -97,17 +94,7 @@ export function StudentForm({ student, readOnly = false }: StudentFormProps) {
                     details: { studentDetails: data.studentDetails }
                 };
 
-                const result = await createNewUser({
-                    name,
-                    email: data.studentDetails.studentEmail,
-                    password: data.password,
-                    role: 'student',
-                    details: userDetails,
-                });
-
-                if (!result.success) {
-                    throw new Error(result.error || "An unknown error occurred");
-                }
+                await register(name, data.studentDetails.studentEmail, data.password, 'student', userDetails);
 
                  toast({
                     title: "Student Created",
@@ -115,7 +102,6 @@ export function StudentForm({ student, readOnly = false }: StudentFormProps) {
                 });
                 
                 router.push('/users');
-                router.refresh();
             }
         } catch (error: any) {
             const errorMessage = error?.message || "Could not save the student. Please try again.";

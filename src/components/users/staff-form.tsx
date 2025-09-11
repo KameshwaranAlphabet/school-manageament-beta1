@@ -16,7 +16,7 @@ import { useEffect } from "react";
 import { updateUser } from "@/lib/users";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
-import { createNewUser } from "@/lib/users-server-actions";
+import { useAuth } from "@/hooks/use-auth";
 
 
 const staffFormSchema = z.object({
@@ -45,6 +45,7 @@ export function StaffForm({ staff, readOnly = false }: StaffFormProps) {
     const isEditing = !!staff;
     const { toast } = useToast();
     const router = useRouter();
+    const { register } = useAuth();
     
     const form = useForm<StaffFormData>({
         resolver: zodResolver(staffFormSchema),
@@ -133,17 +134,7 @@ export function StaffForm({ staff, readOnly = false }: StaffFormProps) {
                     details: { staffDetails: data.staffDetails }
                 };
 
-                const result = await createNewUser({
-                    name,
-                    email: data.staffDetails.emailID,
-                    password: data.password,
-                    role: userRole,
-                    details: userDetails,
-                });
-
-                if (!result.success) {
-                    throw new Error(result.error || "An unknown error occurred");
-                }
+                await register(name, data.staffDetails.emailID, data.password, userRole, userDetails);
                 
                 toast({
                     title: "Staff Created",
