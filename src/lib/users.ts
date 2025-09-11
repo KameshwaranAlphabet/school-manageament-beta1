@@ -2,8 +2,22 @@
 
 import { faker } from '@faker-js/faker';
 import type { User, Role } from '@/types';
-import { db, auth } from './firebase';
+import { db, auth, app as mainApp } from './firebase';
 import { collection, getDocs, doc, setDoc, updateDoc, deleteDoc, getDoc, query, where } from 'firebase/firestore';
+import { initializeApp, deleteApp, type FirebaseApp } from 'firebase/app';
+import { firebaseConfig } from './firebase-config';
+
+
+// Function to initialize a temporary, secondary Firebase app
+export const initializeSecondaryApp = (): FirebaseApp => {
+    const appName = `secondary-app-${Date.now()}`;
+    return initializeApp(firebaseConfig, appName);
+};
+
+// Function to delete the secondary app
+export const deleteSecondaryApp = (app: FirebaseApp): Promise<void> => {
+    return deleteApp(app);
+};
 
 
 export const getUsers = async (currentUser?: User | null): Promise<User[]> => {

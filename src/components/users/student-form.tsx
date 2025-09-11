@@ -98,7 +98,7 @@ export function StudentForm({ student, readOnly = false }: StudentFormProps) {
 
                  toast({
                     title: "Student Created",
-                    description: `${name} has been added to the system.`,
+                    description: `${name} has been added to the system and the admin remains logged in.`,
                 });
                 
                 router.push('/users');

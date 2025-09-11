@@ -63,7 +63,7 @@ export function StaffForm({ staff, readOnly = false }: StaffFormProps) {
         },
     });
     
-    const refinedSchema = isEditing
+     const refinedSchema = isEditing
         ? staffFormSchema.omit({ password: true })
         : staffFormSchema.refine(data => data.password && data.password.length >= 6, {
             message: "Password must be at least 6 characters.",
@@ -138,7 +138,7 @@ export function StaffForm({ staff, readOnly = false }: StaffFormProps) {
                 
                 toast({
                     title: "Staff Created",
-                    description: `${name} has been added to the system.`,
+                    description: `${name} has been added to the system and the admin remains logged in.`,
                 });
                 
                 router.push('/users');

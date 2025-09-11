@@ -5,9 +5,9 @@ import type { ReactNode } from "react";
 import React, { createContext, useState, useEffect, useCallback } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import type { User, Role } from "@/types";
-import { updateUser as updateUserInDb } from "@/lib/users";
+import { updateUser as updateUserInDb, initializeSecondaryApp, deleteSecondaryApp } from "@/lib/users";
 import { auth, db } from "@/lib/firebase";
-import { signInWithEmailAndPassword, onAuthStateChanged, signOut, createUserWithEmailAndPassword } from "firebase/auth";
+import { signInWithEmailAndPassword, onAuthStateChanged, signOut, createUserWithEmailAndPassword, getAuth } from "firebase/auth";
 import { doc, getDoc, updateDoc, setDoc } from "firebase/firestore";
 
 
@@ -111,8 +111,11 @@ localStorage.setItem("user", JSON.stringify(fallbackUser));
   );
   
   const register = useCallback(async (name: string, email: string, pass: string, role: Role, details: any) => {
+      const secondaryApp = initializeSecondaryApp();
+      const secondaryAuth = getAuth(secondaryApp);
+
       try {
-        const userCredential = await createUserWithEmailAndPassword(auth, email, pass);
+        const userCredential = await createUserWithEmailAndPassword(secondaryAuth, email, pass);
         const newUserRecord = userCredential.user;
 
         const newUser: User = {
@@ -128,21 +131,20 @@ localStorage.setItem("user", JSON.stringify(fallbackUser));
 
         await setDoc(doc(db, "users", newUserRecord.uid), newUser);
         
-        // After creating the user, the new user is automatically logged in.
-        // The creating admin is logged out. This is now the expected behavior.
-        // The admin will be redirected to the login page by the RouteGuard.
-
     } catch (error: any) {
         console.error("Registration error:", error);
          if (error.code === 'auth/email-already-in-use') {
             throw new Error("An account with this email address already exists.");
         }
-        if (error.code === 'auth/invalid-password') {
+        if (error.code === 'auth/weak-password') {
              throw new Error('Password must be at least 6 characters long.');
         }
         throw new Error(error.message || "An unknown registration error occurred.");
+    } finally {
+        // Clean up the secondary app instance
+        await deleteSecondaryApp(secondaryApp);
     }
-}, [user, auth]);
+}, []);
 
 
   const logout = useCallback(async () => {
