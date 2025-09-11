@@ -38,7 +38,7 @@ const GoogleIcon = (props: React.SVGProps<SVGSVGElement>) => (
 
 
 export default function LoginPage() {
-  const { login } = useAuth();
+  const { login, register, loading: authLoading } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -125,8 +125,8 @@ export default function LoginPage() {
                     <Checkbox id="remember-me" />
                     <Label htmlFor="remember-me" className="ml-2 font-normal">Remember me</Label>
                 </div>
-              <Button type="button" className="w-full" onClick={handleLogin} disabled={loading}>
-                 {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              <Button type="button" className="w-full" onClick={handleLogin} disabled={loading || authLoading}>
+                 {(loading || authLoading) && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 Sign In
               </Button>
                <div className="relative my-2">
@@ -143,7 +143,7 @@ export default function LoginPage() {
                     <Tooltip>
                         <TooltipTrigger asChild>
                              <div className="w-full">
-                                <Button variant="outline" className="w-full" onClick={handleLogin} disabled>
+                                <Button variant="outline" className="w-full" disabled>
                                     <GoogleIcon className="mr-2 h-4 w-4" />
                                     Sign in with Google
                                 </Button>
