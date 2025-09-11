@@ -8,7 +8,10 @@ import type { User, Role } from '@/types';
 const initializeAdminApp = () => {
   const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT;
   if (!serviceAccount) {
-    throw new Error('Missing FIREBASE_SERVICE_ACCOUNT environment variable');
+    // Gracefully fail without crashing the server.
+    // This allows the rest of the app to function if the admin SDK is not configured.
+    console.error('FATAL: Missing FIREBASE_SERVICE_ACCOUNT environment variable. User creation and server-side admin tasks will fail.');
+    return null;
   }
 
   // Use a name for the admin app to avoid conflicts with the client app
@@ -19,9 +22,14 @@ const initializeAdminApp = () => {
     return existingApp;
   }
 
-  return admin.initializeApp({
-    credential: admin.credential.cert(JSON.parse(serviceAccount)),
-  }, appName);
+  try {
+    return admin.initializeApp({
+      credential: admin.credential.cert(JSON.parse(serviceAccount)),
+    }, appName);
+  } catch (error) {
+      console.error('FATAL: Failed to parse FIREBASE_SERVICE_ACCOUNT or initialize admin app.', error);
+      return null;
+  }
 };
 
 
@@ -40,8 +48,12 @@ export async function createNewUser(args: CreateNewUserArgs): Promise<{ success:
         return { success: false, error: "Password is required for new user creation." };
     }
 
+    const adminApp = initializeAdminApp();
+    if (!adminApp) {
+        return { success: false, error: "Firebase Admin SDK is not configured on the server. Cannot create user." };
+    }
+
     try {
-        const adminApp = initializeAdminApp();
         const auth = adminApp.auth();
         const db = adminApp.firestore();
 
