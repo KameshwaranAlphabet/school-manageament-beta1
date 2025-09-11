@@ -88,3 +88,4 @@ export async function createNewUser(
     throw new Error(error.message || 'An unknown error occurred during user creation.');
   }
 }
+
