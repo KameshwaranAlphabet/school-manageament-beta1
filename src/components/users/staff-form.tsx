@@ -100,7 +100,12 @@ export function StaffForm({ staff, readOnly = false }: StaffFormProps) {
 
     const onSubmit = async (data: StaffFormData) => {
         try {
-            const userRole = data.staffDetails.staffGroup === 'Indent Admin' ? 'indent-admin' : (data.staffDetails.staffGroup === 'Admin Staff' ? 'admin' : 'staff');
+            const getRoleFromStaffGroup = (group: string): Role => {
+                if (group === 'Indent Admin') return 'indent-admin';
+                if (group === 'Admin Staff') return 'admin';
+                return 'staff';
+            }
+            const userRole = getRoleFromStaffGroup(data.staffDetails.staffGroup);
 
             if (isEditing && staff) {
                 const updatedUserData: User = {
