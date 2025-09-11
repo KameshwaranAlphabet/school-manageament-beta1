@@ -1,3 +1,4 @@
+
 'use server';
 
 import * as admin from 'firebase-admin';
@@ -5,7 +6,7 @@ import type { Role, User } from '@/types';
 
 // Function to safely initialize and get the admin app
 function getAdminApp() {
-  const ADMIN_APP_NAME = 'firebase-admin-app';
+  const ADMIN_APP_NAME = 'firebase-admin-app-for-server-actions';
   const existingApp = admin.apps.find(app => app?.name === ADMIN_APP_NAME);
   if (existingApp) {
     return existingApp;
