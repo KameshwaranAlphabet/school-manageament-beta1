@@ -8,27 +8,29 @@ import type { User, Role } from '@/types';
 const initializeAdminApp = () => {
   const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT;
   if (!serviceAccount) {
-    // Gracefully fail without crashing the server.
-    // This allows the rest of the app to function if the admin SDK is not configured.
-    console.error('FATAL: Missing FIREBASE_SERVICE_ACCOUNT environment variable. User creation and server-side admin tasks will fail.');
-    return null;
+    // This will now throw a clear error if the service account is missing,
+    // as it's a critical part of the server-side functionality.
+    throw new Error('FATAL: Missing FIREBASE_SERVICE_ACCOUNT environment variable. Cannot perform admin tasks.');
   }
 
-  // Use a name for the admin app to avoid conflicts with the client app
+  // Use a unique name for the admin app to avoid conflicts.
   const appName = 'firebase-admin';
-  const existingApp = admin.apps.find(app => app?.name === appName);
   
+  // Check if the app is already initialized.
+  const existingApp = admin.apps.find(app => app?.name === appName);
   if (existingApp) {
     return existingApp;
   }
 
+  // Initialize the admin app if it doesn't exist.
   try {
     return admin.initializeApp({
       credential: admin.credential.cert(JSON.parse(serviceAccount)),
     }, appName);
-  } catch (error) {
+  } catch (error: any) {
       console.error('FATAL: Failed to parse FIREBASE_SERVICE_ACCOUNT or initialize admin app.', error);
-      return null;
+      // Re-throw to make it clear that initialization failed.
+      throw new Error('Server configuration error: Could not initialize Firebase Admin SDK.');
   }
 };
 
@@ -48,12 +50,9 @@ export async function createNewUser(args: CreateNewUserArgs): Promise<{ success:
         return { success: false, error: "Password is required for new user creation." };
     }
 
-    const adminApp = initializeAdminApp();
-    if (!adminApp) {
-        return { success: false, error: "Firebase Admin SDK is not configured on the server. Cannot create user." };
-    }
-
     try {
+        // Initialize the admin app. This will either get the existing one or create a new one.
+        const adminApp = initializeAdminApp();
         const auth = adminApp.auth();
         const db = adminApp.firestore();
 
