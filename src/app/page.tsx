@@ -1,5 +1,4 @@
 
-
 "use client";
 
 import { useState, useRef, useEffect } from "react";
@@ -27,6 +26,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { useTheme } from "next-themes";
 
 
 const GoogleIcon = (props: React.SVGProps<SVGSVGElement>) => (
@@ -39,11 +39,24 @@ const GoogleIcon = (props: React.SVGProps<SVGSVGElement>) => (
 
 export default function LoginPage() {
   const { login, register, loading: authLoading } = useAuth();
+  const { setTheme } = useTheme();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+
+  useEffect(() => {
+    // Force light theme on login page
+    const originalTheme = document.documentElement.className;
+    document.documentElement.classList.remove('dark');
+    document.documentElement.classList.add('light');
+    
+    // When component unmounts, restore original theme
+    return () => {
+        document.documentElement.className = originalTheme;
+    };
+  }, []);
  
 
   const handleLogin = async () => {
@@ -59,8 +72,8 @@ export default function LoginPage() {
   };
 
   return (
-    <main className="relative flex min-h-screen flex-col items-center justify-center bg-white dark:bg-background p-4 overflow-hidden">
-      <div className="absolute inset-0 -z-10 h-full w-full bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] dark:bg-[radial-gradient(#ffffff20_1px,transparent_1px)]"></div>
+    <main className="relative flex min-h-screen flex-col items-center justify-center bg-white p-4 overflow-hidden">
+      <div className="absolute inset-0 -z-10 h-full w-full bg-[radial-gradient(#e5e7eb_1px,transparent_1px)]"></div>
         
       <div 
         className="group relative w-full max-w-lg rounded-xl border border-border bg-card text-card-foreground shadow-2xl shadow-black/20 transition-transform duration-300 ease-out hover:scale-[1.02]"
@@ -74,15 +87,7 @@ export default function LoginPage() {
                     alt="aLphabet School Logo"
                     width={220}
                     height={55}
-                    className="object-contain dark:hidden"
-                    priority
-                  />
-                  <Image 
-                    src="https://firebasestorage.googleapis.com/v0/b/myalphabet-beta1.firebasestorage.app/o/aLphabet%20logo%20white.png?alt=media&token=cb819c60-dfd7-4e47-a393-05ee062bb21b"
-                    alt="aLphabet School Logo"
-                    width={220}
-                    height={55}
-                    className="object-contain hidden dark:block"
+                    className="object-contain"
                     priority
                   />
               </Link>
