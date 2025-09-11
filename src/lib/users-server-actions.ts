@@ -1,25 +1,35 @@
 'use server';
 
 import * as admin from 'firebase-admin';
-import { getApps } from 'firebase-admin/app';
 import type { Role, User } from '@/types';
-import { db } from './firebase'; // This is the client-side db, fine for firestore actions
-import { setDoc, doc } from 'firebase/firestore';
 
-// Initialize Firebase Admin SDK
-if (!getApps().length) {
+// Function to safely initialize and get the admin app
+function getAdminApp() {
+  const ADMIN_APP_NAME = 'firebase-admin-app';
+  const existingApp = admin.apps.find(app => app?.name === ADMIN_APP_NAME);
+  if (existingApp) {
+    return existingApp;
+  }
+
   try {
-    admin.initializeApp({
+    return admin.initializeApp({
       credential: admin.credential.cert({
         projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
         clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
-        privateKey: process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, '\n'),
+        privateKey: (process.env.FIREBASE_PRIVATE_KEY || '').replace(/\\n/g, '\n'),
       }),
-    });
-  } catch (error) {
-    console.error('Firebase admin initialization error', error);
+    }, ADMIN_APP_NAME);
+  } catch (error: any) {
+    if (error.code === 'auth/invalid-credential') {
+        console.error('Firebase admin initialization error: Invalid credentials. Check your FIREBASE_CLIENT_EMAIL and FIREBASE_PRIVATE_KEY environment variables.');
+    } else {
+        console.error('Firebase admin initialization error', error);
+    }
+    // Return null or re-throw if you want to handle the error higher up
+    return null;
   }
 }
+
 
 /**
  * Creates a new user using the Firebase Admin SDK.
@@ -33,13 +43,20 @@ export async function createNewUser(
   role: Role,
   details?: any
 ): Promise<User> {
+  const adminApp = getAdminApp();
+  if (!adminApp) {
+    throw new Error('Firebase Admin SDK not initialized.');
+  }
+
+  const auth = admin.auth(adminApp);
+  const db = admin.firestore(adminApp);
+
   if (!name) throw new Error('Name is required.');
   if (!email) throw new Error('Email is required.');
   if (!pass || pass.length < 6)
     throw new Error('Password must be at least 6 characters.');
 
   try {
-    const auth = admin.auth();
     const userRecord = await auth.createUser({
       email,
       password: pass,
@@ -59,7 +76,7 @@ export async function createNewUser(
     };
 
     // Save the user profile to Firestore
-    await setDoc(doc(db, 'users', userRecord.uid), newUser);
+    await db.collection('users').doc(userRecord.uid).set(newUser);
 
     return newUser;
   } catch (error: any) {
