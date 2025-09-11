@@ -4,7 +4,6 @@ import { faker } from '@faker-js/faker';
 import type { User, Role } from '@/types';
 import { db, auth } from './firebase';
 import { collection, getDocs, doc, setDoc, updateDoc, deleteDoc, getDoc, query, where } from 'firebase/firestore';
-import { createUserWithEmailAndPassword } from 'firebase/auth';
 
 
 export const getUsers = async (currentUser?: User | null): Promise<User[]> => {

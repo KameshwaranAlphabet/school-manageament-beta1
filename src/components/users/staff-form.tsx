@@ -17,6 +17,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { updateUser } from "@/lib/users";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
+import { createNewUser } from "@/lib/users-server-actions";
 
 
 const staffFormSchema = z.object({
@@ -45,7 +46,6 @@ export function StaffForm({ staff, readOnly = false }: StaffFormProps) {
     const isEditing = !!staff;
     const { toast } = useToast();
     const router = useRouter();
-    const { user: adminUser, register } = useAuth();
     
     const form = useForm<StaffFormData>({
         resolver: zodResolver(staffFormSchema),
@@ -131,7 +131,7 @@ export function StaffForm({ staff, readOnly = false }: StaffFormProps) {
                     details: { staffDetails: data.staffDetails }
                 }
 
-                await register(name, data.staffDetails.emailID, data.password, userRole, userDetails);
+                await createNewUser(name, data.staffDetails.emailID, data.password, userRole, userDetails);
                 
                 toast({
                     title: "Staff Created",
