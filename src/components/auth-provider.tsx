@@ -154,10 +154,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } catch (error: any) {
       // If there was an error, try to sign the admin back in anyway
       if (currentAdmin && adminEmail && adminPassword) {
-        await signInWithEmailAndPassword(auth, adminEmail, adminPassword).catch(e => console.error("Admin re-login failed:", e));
+        try {
+          await signInWithEmailAndPassword(auth, adminEmail, adminPassword);
+        } catch(e) {
+            console.error("Admin re-login failed:", e)
+        }
       }
       console.error("Error creating new user:", error);
-      if (error.code === 'auth/email-already-exists') {
+      if (error.code === 'auth/email-already-in-use') {
         throw new Error('An account with this email address already exists.');
       }
       throw new Error(error.message || 'An unknown error occurred during user creation.');

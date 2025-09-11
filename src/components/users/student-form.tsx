@@ -107,14 +107,11 @@ export function StudentForm({ student, readOnly = false }: StudentFormProps) {
                 router.refresh();
             }
         } catch (error: any) {
-            let errorMessage = "Could not save the student. Please try again.";
-            if (error.code === "auth/email-already-in-use") {
-                errorMessage = "This email address is already in use by another account.";
-            }
+            const errorMessage = error?.message || "Could not save the student. Please try again.";
             toast({
                 variant: "destructive",
                 title: "An error occurred",
-                description: error?.message || errorMessage,
+                description: errorMessage,
             });
         }
     }

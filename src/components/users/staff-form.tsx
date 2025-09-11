@@ -147,14 +147,11 @@ export function StaffForm({ staff, readOnly = false }: StaffFormProps) {
                 router.refresh();
             }
         } catch (error: any) {
-             let errorMessage = "Could not save the staff member. Please try again.";
-            if (error.code === "auth/email-already-in-use") {
-                errorMessage = "This email address is already in use by another account.";
-            }
+             const errorMessage = error?.message || "Could not save the staff member. Please try again.";
             toast({
                 variant: "destructive",
                 title: "An error occurred",
-                description: error?.message || errorMessage,
+                description: errorMessage,
             });
         }
     }
