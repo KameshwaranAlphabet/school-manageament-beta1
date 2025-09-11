@@ -40,12 +40,13 @@ export function RouteGuard({ children }: { children: ReactNode }) {
 
         const requiredRoles = Object.entries(routePermissions).find(([route]) => pathname.startsWith(route))?.[1];
 
-        // Specific redirect for admin role
-        if (user.role === 'admin' && !pathname.startsWith('/users') && !pathname.startsWith('/settings')) {
+        // Specific redirect for admin role from dashboard to users page
+        if (user.role === 'admin' && pathname === '/dashboard') {
             router.push('/users');
+            // No need to setIsAuthorized(true) here, the effect will re-run on the new path
             return;
         }
-        
+
         if (requiredRoles && requiredRoles.includes(user.role)) {
             setIsAuthorized(true);
         } else if (pathname === '/auth-success' || pathname.startsWith('/users/edit/') || pathname === '/access-denied') { // Allow specific pages
