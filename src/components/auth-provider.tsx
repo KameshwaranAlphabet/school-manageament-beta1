@@ -111,9 +111,6 @@ localStorage.setItem("user", JSON.stringify(fallbackUser));
   );
   
   const register = useCallback(async (name: string, email: string, pass: string, role: Role, details: any) => {
-      const adminEmail = user?.email;
-      const adminPassword = sessionStorage.getItem('admin-temp-pass'); // Not secure, for demo only
-      
       try {
         const userCredential = await createUserWithEmailAndPassword(auth, email, pass);
         const newUserRecord = userCredential.user;
@@ -131,14 +128,9 @@ localStorage.setItem("user", JSON.stringify(fallbackUser));
 
         await setDoc(doc(db, "users", newUserRecord.uid), newUser);
         
-        // After creating the user, log the admin back in.
-        // NOTE: This logs the new user out and the admin in.
-        if (adminEmail && adminPassword) {
-            await signInWithEmailAndPassword(auth, adminEmail, adminPassword);
-        } else {
-           console.error("Could not sign admin back in. Admin credentials not available.");
-           // This will likely result in the admin being redirected to the login page.
-        }
+        // After creating the user, the new user is automatically logged in.
+        // The creating admin is logged out. This is now the expected behavior.
+        // The admin will be redirected to the login page by the RouteGuard.
 
     } catch (error: any) {
         console.error("Registration error:", error);
