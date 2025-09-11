@@ -13,10 +13,10 @@ import type { User, Role } from "@/types";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
 import { Checkbox } from "../ui/checkbox";
 import { useEffect } from "react";
-import { useAuth } from "@/hooks/use-auth";
 import { updateUser } from "@/lib/users";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
+import { createNewUser } from "@/lib/users-server-actions";
 
 
 const staffFormSchema = z.object({
@@ -45,7 +45,6 @@ export function StaffForm({ staff, readOnly = false }: StaffFormProps) {
     const isEditing = !!staff;
     const { toast } = useToast();
     const router = useRouter();
-    const { register } = useAuth();
     
     const form = useForm<StaffFormData>({
         resolver: zodResolver(staffFormSchema),
@@ -134,9 +133,19 @@ export function StaffForm({ staff, readOnly = false }: StaffFormProps) {
                 const userDetails = {
                     canPostAnnouncements: data.staffDetails.canPostAnnouncements,
                     details: { staffDetails: data.staffDetails }
-                }
+                };
 
-                await register(name, data.staffDetails.emailID, data.password, userRole, userDetails);
+                const result = await createNewUser({
+                    name,
+                    email: data.staffDetails.emailID,
+                    password: data.password,
+                    role: userRole,
+                    details: userDetails,
+                });
+
+                if (!result.success) {
+                    throw new Error(result.error || "An unknown error occurred");
+                }
                 
                 toast({
                     title: "Staff Created",
@@ -144,7 +153,6 @@ export function StaffForm({ staff, readOnly = false }: StaffFormProps) {
                 });
                 
                 router.push('/users');
-                router.refresh();
             }
         } catch (error: any) {
              const errorMessage = error?.message || "Could not save the staff member. Please try again.";

@@ -7,7 +7,7 @@ import { useRouter, usePathname } from "next/navigation";
 import type { User, Role } from "@/types";
 import { updateUser as updateUserInDb } from "@/lib/users";
 import { auth, db } from "@/lib/firebase";
-import { signInWithEmailAndPassword, onAuthStateChanged, signOut, createUserWithEmailAndPassword } from "firebase/auth";
+import { signInWithEmailAndPassword, onAuthStateChanged, signOut } from "firebase/auth";
 import { doc, getDoc, updateDoc, setDoc } from "firebase/firestore";
 
 
@@ -15,7 +15,6 @@ interface AuthContextType {
   user: User | null;
   login: (email: string, pass: string) => Promise<void>;
   logout: () => void;
-  register: (name: string, email: string, pass: string, role: Role, details?: any) => Promise<User>;
   updateUser: (user: User) => Promise<void>;
   loading: boolean;
 }
@@ -110,63 +109,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [router]
   );
   
-  const register = useCallback(async (
-    name: string,
-    email: string,
-    pass: string,
-    role: Role,
-    details?: any
-  ): Promise<User> => {
-    const currentAdmin = auth.currentUser;
-    const adminEmail = currentAdmin?.email;
-    const adminPassword = process.env.NEXT_PUBLIC_ADMIN_PASSWORD; // THIS IS INSECURE for production
-
-    try {
-      const userCredential = await createUserWithEmailAndPassword(auth, email, pass);
-      const newUserRecord = userCredential.user;
-
-      const newUser: User = {
-        id: newUserRecord.uid,
-        name,
-        email,
-        role,
-        avatarUrl: '', // default
-        lastSeen: new Date(),
-        isDeleted: false,
-        ...details,
-      };
-
-      await setDoc(doc(db, "users", newUserRecord.uid), newUser);
-      
-      // After creating the user, we must log the admin back in because createUserWithEmailAndPassword logs them out.
-      await signOut(auth);
-      
-      // We need to sign the admin back in.
-      if (adminEmail && adminPassword) {
-         await signInWithEmailAndPassword(auth, adminEmail, adminPassword);
-      } else {
-         console.error("Could not sign admin back in. Admin credentials not available.");
-         // This will likely result in the admin being redirected to the login page.
-      }
-      
-      return newUser;
-
-    } catch (error: any) {
-      // If there was an error, try to sign the admin back in anyway
-      if (currentAdmin && adminEmail && adminPassword) {
-        try {
-          await signInWithEmailAndPassword(auth, adminEmail, adminPassword);
-        } catch(e) {
-            console.error("Admin re-login failed:", e)
-        }
-      }
-      console.error("Error creating new user:", error);
-      if (error.code === 'auth/email-already-in-use') {
-        throw new Error('An account with this email address already exists.');
-      }
-      throw new Error(error.message || 'An unknown error occurred during user creation.');
-    }
-  }, []);
 
   const logout = useCallback(async () => {
     try {
@@ -192,7 +134,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       localStorage.setItem("user", JSON.stringify(updatedUser));
   }, []);
   
-  const value = { user, login, logout, register, updateUser, loading };
+  const value = { user, login, logout, updateUser, loading };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

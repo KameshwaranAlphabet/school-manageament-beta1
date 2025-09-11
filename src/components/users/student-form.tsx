@@ -14,6 +14,7 @@ import { updateUser } from "@/lib/users";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { createNewUser } from "@/lib/users-server-actions";
 
 
 const studentFormSchema = z.object({
@@ -38,7 +39,7 @@ export function StudentForm({ student, readOnly = false }: StudentFormProps) {
     const isEditing = !!student;
     const { toast } = useToast();
     const router = useRouter();
-    const { updateUser: updateAuthUser, register } = useAuth();
+    const { updateUser: updateAuthUser } = useAuth();
     
     const form = useForm<StudentFormData>({
         resolver: zodResolver(studentFormSchema),
@@ -96,7 +97,17 @@ export function StudentForm({ student, readOnly = false }: StudentFormProps) {
                     details: { studentDetails: data.studentDetails }
                 };
 
-                await register(name, data.studentDetails.studentEmail, data.password, 'student', userDetails);
+                const result = await createNewUser({
+                    name,
+                    email: data.studentDetails.studentEmail,
+                    password: data.password,
+                    role: 'student',
+                    details: userDetails,
+                });
+
+                if (!result.success) {
+                    throw new Error(result.error || "An unknown error occurred");
+                }
 
                  toast({
                     title: "Student Created",
