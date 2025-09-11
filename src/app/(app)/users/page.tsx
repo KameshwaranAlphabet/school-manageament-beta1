@@ -1,4 +1,6 @@
 
+"use client";
+
 import { getUsers } from "@/lib/users";
 import { UsersClient } from "@/components/users/users-client";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -6,19 +8,32 @@ import { Users, Book } from "lucide-react";
 import { ClassesClient } from "@/components/classes/classes-client";
 import { getClasses } from "@/lib/classes";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { getCurrentUser } from "@/lib/users-server";
+import { useAuth } from "@/hooks/use-auth";
+import { useEffect, useState } from "react";
+import type { User, SchoolClass } from "@/types";
 
 
-export default async function UsersPage() {
-    const user = await getCurrentUser();
+export default function UsersPage() {
+    const { user } = useAuth();
+    const [initialUsers, setInitialUsers] = useState<User[]>([]);
+    const [initialClasses, setInitialClasses] = useState<SchoolClass[]>([]);
     
-    const [
-        initialUsers,
-        initialClasses, 
-    ] = await Promise.all([
-        getUsers(user),
-        getClasses(),
-    ]);
+    useEffect(() => {
+        if (user) {
+            async function fetchData() {
+                const [
+                    usersData,
+                    classesData, 
+                ] = await Promise.all([
+                    getUsers(user),
+                    getClasses(),
+                ]);
+                setInitialUsers(usersData);
+                setInitialClasses(classesData);
+            }
+            fetchData();
+        }
+    }, [user]);
 
     return (
         <div className="p-4 md:p-8 flex flex-col h-full">

@@ -1,21 +1,35 @@
+
+"use client";
+
 import { getAnnouncements } from '@/lib/announcements';
 import { getClasses } from '@/lib/classes';
 import { AnnouncementsPageClient } from '@/components/announcements/announcements-page-client';
-import { getCurrentUser } from '@/lib/users-server';
+import { useAuth } from '@/hooks/use-auth';
 import type { SchoolClass } from '@/types';
+import { useEffect, useState } from 'react';
 
-export default async function AnnouncementsPage() {
-    const user = await getCurrentUser();
-    let initialClasses: SchoolClass[] = [];
+export default function AnnouncementsPage() {
+    const { user } = useAuth();
+    const [initialClasses, setInitialClasses] = useState<SchoolClass[]>([]);
+    const [initialAnnouncements, setInitialAnnouncements] = useState<any[]>([]);
 
-    const canPost = user?.role === 'admin' || (user?.role === 'staff' && user?.canPostAnnouncements);
+    useEffect(() => {
+        const canPost = user?.role === 'admin' || (user?.role === 'staff' && user?.canPostAnnouncements);
+        
+        async function fetchData() {
+            const announcements = await getAnnouncements();
+            setInitialAnnouncements(announcements);
 
-    // Only fetch classes if the user has permission to post targeted announcements
-    if (canPost) {
-        initialClasses = await getClasses();
-    }
-    
-    const initialAnnouncements = await getAnnouncements();
+            if (canPost) {
+                const classes = await getClasses();
+                setInitialClasses(classes);
+            }
+        }
+        
+        if (user) {
+            fetchData();
+        }
+    }, [user]);
 
     return (
         <div className="p-4 md:p-8">

@@ -1,18 +1,33 @@
 
+"use client";
+
 import { HelpdeskClient } from "@/components/helpdesk/helpdesk-client";
 import { getAllTickets } from "@/lib/helpdesk";
 import { getUsers } from "@/lib/users";
-import { Suspense } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
-import { getCurrentUser } from "@/lib/users-server";
+import { useAuth } from "@/hooks/use-auth";
+import type { SupportTicket, User } from "@/types";
 
-export default async function HelpdeskPage() {
-    const user = await getCurrentUser();
+export default function HelpdeskPage() {
+    const { user } = useAuth();
+    const [initialTickets, setInitialTickets] = useState<SupportTicket[]>([]);
+    const [initialUsers, setInitialUsers] = useState<User[]>([]);
 
-    const [initialTickets, initialUsers] = await Promise.all([
-        getAllTickets(),
-        getUsers(user),
-    ]);
+    useEffect(() => {
+        async function fetchData() {
+            if (user) {
+                const [tickets, users] = await Promise.all([
+                    getAllTickets(),
+                    getUsers(user),
+                ]);
+                setInitialTickets(tickets);
+                setInitialUsers(users);
+            }
+        }
+        fetchData();
+    }, [user]);
+
 
     return (
         <div className="p-4 md:p-8">

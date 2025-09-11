@@ -1,21 +1,37 @@
 
-import { Suspense } from 'react';
+"use client";
+
+import { Suspense, useEffect, useState } from 'react';
 import { useAuth } from '@/hooks/use-auth';
 import { getStockItems } from '@/lib/stock';
 import { getIndentOrders } from '@/lib/indents';
 import { getUsers } from '@/lib/users';
 import { IndentClient } from '@/components/indent/indent-client';
 import { Loader2 } from 'lucide-react';
-import { getCurrentUser } from '@/lib/users-server';
+import type { IndentOrder, StockItem, User } from '@/types';
 
-export default async function IndentPage() {
-    const user = await getCurrentUser();
+export default function IndentPage() {
+    const { user } = useAuth();
+    const [stock, setStock] = useState<StockItem[]>([]);
+    const [orders, setOrders] = useState<IndentOrder[]>([]);
+    const [users, setUsers] = useState<User[]>([]);
 
-    const [stock, orders, users] = await Promise.all([
-        getStockItems(),
-        getIndentOrders(),
-        getUsers(user),
-    ]);
+    useEffect(() => {
+        if (user) {
+            async function fetchData() {
+                const [stockData, orderData, userData] = await Promise.all([
+                    getStockItems(),
+                    getIndentOrders(),
+                    getUsers(user),
+                ]);
+                setStock(stockData);
+                setOrders(orderData);
+                setUsers(userData);
+            }
+            fetchData();
+        }
+    }, [user]);
+
 
     return (
         <div className="p-4 md:p-8">

@@ -1,15 +1,31 @@
 
+"use client";
+
 import { MyClassesClient } from "@/components/my-classes/my-classes-client";
 import { getClasses } from "@/lib/classes";
 import { getUsers } from "@/lib/users";
-import { getCurrentUser } from "@/lib/users-server";
+import { useAuth } from "@/hooks/use-auth";
+import { useEffect, useState } from "react";
+import type { SchoolClass, User } from "@/types";
 
-export default async function MyClassesPage() {
-    const user = await getCurrentUser();
-    const [initialClasses, allUsers] = await Promise.all([
-        getClasses(),
-        getUsers(user)
-    ]);
+export default function MyClassesPage() {
+    const { user } = useAuth();
+    const [initialClasses, setInitialClasses] = useState<SchoolClass[]>([]);
+    const [allUsers, setAllUsers] = useState<User[]>([]);
+
+    useEffect(() => {
+        if (user) {
+            async function fetchData() {
+                const [classes, users] = await Promise.all([
+                    getClasses(),
+                    getUsers(user)
+                ]);
+                setInitialClasses(classes);
+                setAllUsers(users);
+            }
+            fetchData();
+        }
+    }, [user]);
     
     return (
         <div className="p-4 md:p-8">
