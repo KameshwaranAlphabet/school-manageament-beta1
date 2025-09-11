@@ -1,23 +1,21 @@
 
 import { Suspense } from "react";
-import { UserEditForm } from "@/components/users/user-edit-form";
-import { getUserById, getUsers } from "@/lib/users";
+import { UserEditFormWrapper } from "@/components/users/user-edit-form-wrapper";
+import { getUserById } from "@/lib/users";
 import type { User } from "@/types";
 import { Loader2 } from "lucide-react";
-import { useAuth } from "@/hooks/use-auth";
 import { notFound } from "next/navigation";
 
 interface UserEditPageProps {
   params: { id: string };
-  searchParams: { type?: 'student' | 'staff' };
+  searchParams: { [key: string]: string | string[] | undefined };
 }
 
 export default async function UserEditPage({ params, searchParams }: UserEditPageProps) {
     const id = params.id as string;
     
     let user: User | null = null;
-    let newUserType = searchParams.type || 'staff';
-
+    
     if (id !== 'new') {
         user = await getUserById(id);
         if (!user) {
@@ -25,10 +23,13 @@ export default async function UserEditPage({ params, searchParams }: UserEditPag
         }
     }
 
+    // Pass searchParams to the client component wrapper
+    const newUserType = (searchParams?.type as 'student' | 'staff') || 'staff';
+
     return (
         <div className="p-4 md:p-8">
              <Suspense fallback={<div className="flex justify-center items-center h-64"><Loader2 className="h-8 w-8 animate-spin" /></div>}>
-                <UserEditForm 
+                <UserEditFormWrapper 
                     user={user}
                     newUserType={newUserType}
                 />
