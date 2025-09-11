@@ -40,6 +40,7 @@ export function RouteGuard({ children }: { children: ReactNode }) {
 
         const requiredRoles = Object.entries(routePermissions).find(([route]) => pathname.startsWith(route))?.[1];
 
+       
        if (requiredRoles && requiredRoles.includes(user.role)) {
             setIsAuthorized(true);
         } else if (pathname === '/auth-success' || pathname.startsWith('/users/edit/') || pathname === '/access-denied') { // Allow specific pages
@@ -47,6 +48,7 @@ export function RouteGuard({ children }: { children: ReactNode }) {
         } else {
             router.push('/access-denied');
         }
+    
     }, [user, loading, pathname, router]);
 
     if (!isAuthorized || loading) {

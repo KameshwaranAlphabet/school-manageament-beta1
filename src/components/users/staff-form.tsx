@@ -138,7 +138,7 @@ export function StaffForm({ staff, readOnly = false }: StaffFormProps) {
                 
                 toast({
                     title: "Staff Created",
-                    description: `${name} has been added to the system. You will now be logged out.`,
+                    description: `${name} has been added to the system.`,
                 });
                 
                 router.push('/users');
