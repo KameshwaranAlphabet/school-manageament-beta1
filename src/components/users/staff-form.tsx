@@ -138,7 +138,7 @@ export function StaffForm({ staff, readOnly = false }: StaffFormProps) {
                 
                 toast({
                     title: "Staff Created",
-                    description: `${name} has been added to the system and the admin remains logged in.`,
+                    description: `${name} has been added to the system. You will now be logged out.`,
                 });
                 
                 router.push('/users');
@@ -177,7 +177,7 @@ export function StaffForm({ staff, readOnly = false }: StaffFormProps) {
                  </Accordion>
                  {!readOnly && (
                     <div className="flex justify-end gap-2 pt-4">
-                        <Button type="button" variant="outline" onClick={() => router.back()}>Cancel</Button>
+                        <Button type="button" variant="outline" onClick={() => router.push('/users')}>Cancel</Button>
                         <Button type="submit" disabled={form.formState.isSubmitting}>
                             {form.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                             {isEditing ? "Update Staff" : "Create Staff"}
